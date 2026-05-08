@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>M3 → Flutter Tokens</title>
+<style>
+:root{--bg:#1c1b1f;--sf:#2b2930;--sf2:#36343b;--sf3:#48464e;--pr:#d0bcff;--on-pr:#381e72;--out:#49454f;--ons:#e6e1e5;--onsv:#cac4d0;--err:#f2b8b5;--warn:#ffd680;--ok:#a8d5a2;--r:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ons);font-size:13px;font-family:'Google Sans',Roboto,sans-serif;overflow-x:hidden}
+/* Header */
+header{background:var(--sf2);padding:12px 16px;border-bottom:1px solid var(--out);display:flex;align-items:center;gap:10px}
+header h1{font-size:15px;font-weight:600;color:var(--pr)}
+header span{font-size:11px;color:var(--onsv);margin-left:auto}
+/* Tabs */
+.tabs{display:flex;background:var(--sf);border-bottom:1px solid var(--out)}
+.tab{flex:1;padding:9px 4px;text-align:center;font-size:11px;cursor:pointer;color:var(--onsv);border-bottom:2px solid transparent;transition:.15s;user-select:none}
+.tab.active{color:var(--pr);border-bottom-color:var(--pr)}
+/* Panels */
+.panel{display:none;padding:12px 14px;overflow-y:auto;max-height:700px}
+.panel.active{display:block}
+/* Cards */
+.card{background:var(--sf);border:1px solid var(--out);border-radius:var(--r);padding:11px 13px;margin-bottom:10px}
+.card-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--onsv);margin-bottom:9px;display:flex;align-items:center;gap:6px}
+/* Form rows */
+.row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.row label{width:80px;font-size:12px;color:var(--onsv);flex-shrink:0}
+input[type=color]{width:32px;height:26px;border:none;background:none;border-radius:6px;cursor:pointer;padding:2px;flex-shrink:0}
+input[type=text]{flex:1;background:var(--sf2);border:1px solid var(--out);border-radius:8px;padding:5px 9px;color:var(--ons);font-size:12px;font-family:'Roboto Mono',monospace}
+input[type=text]:focus{outline:none;border-color:var(--pr)}
+/* Chips */
+.chip-grid{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:flex;align-items:center;gap:5px;background:var(--sf2);border:1px solid var(--out);border-radius:8px;padding:4px 9px;cursor:pointer;font-size:12px;user-select:none;transition:.12s}
+.chip input{accent-color:var(--pr);cursor:pointer}
+.chip.checked{border-color:var(--pr);background:#381e72;color:var(--pr)}
+/* Custom colors */
+.custom-color-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.custom-item{display:flex;align-items:center;gap:6px;background:var(--sf2);border-radius:8px;padding:5px 9px;border:1px solid var(--out)}
+.custom-item .cn{flex:1;background:transparent;border:none;color:var(--ons);font-size:12px;padding:0}
+.custom-item .cn:focus{outline:none}
+.custom-item .rm{background:none;border:none;color:var(--onsv);cursor:pointer;font-size:14px;padding:0 2px}
+.custom-item .rm:hover{color:var(--err)}
+#addCustomBtn{background:var(--sf2);border:1px dashed var(--out);border-radius:8px;padding:6px;width:100%;color:var(--onsv);cursor:pointer;font-size:12px;transition:.12s}
+#addCustomBtn:hover{border-color:var(--pr);color:var(--pr)}
+/* Palette preview */
+#palettePreview{display:none}
+.pal-row{margin-bottom:8px}
+.pal-label{font-size:11px;color:var(--onsv);margin-bottom:3px;display:flex;align-items:center;gap:6px}
+.pal-swatches{display:flex;border-radius:6px;overflow:hidden}
+.pal-mode-toggle{display:flex;gap:4px;margin-bottom:8px}
+.pal-mode-btn{flex:1;padding:5px;border:1px solid var(--out);border-radius:6px;font-size:11px;background:var(--sf2);color:var(--onsv);cursor:pointer;text-align:center;transition:.12s}
+.pal-mode-btn.active{border-color:var(--pr);color:var(--pr);background:#381e72}
+.swatch{flex:1;height:22px;cursor:pointer;position:relative}
+.swatch:hover::after{content:attr(data-tone);position:absolute;bottom:1px;left:0;right:0;text-align:center;font-size:8px;color:rgba(255,255,255,.8);pointer-events:none}
+/* Progress */
+#progressBar{display:none;height:3px;background:var(--sf2);border-radius:2px;overflow:hidden;margin:6px 0}
+#progressFill{height:100%;background:var(--pr);animation:ind 1.4s linear infinite}
+@keyframes ind{0%{margin-left:-60%;width:60%}100%{margin-left:100%;width:60%}}
+#statusMsg{font-size:12px;color:var(--onsv);min-height:16px;margin:4px 0}
+/* Buttons */
+.btn{width:100%;padding:10px;border:none;border-radius:var(--r);font-size:13px;font-weight:600;cursor:pointer;transition:.15s;margin-top:4px}
+.btn-primary{background:var(--pr);color:var(--on-pr)}
+.btn-primary:hover{opacity:.9}
+.btn-secondary{background:var(--sf2);color:var(--ons);border:1px solid var(--out)}
+.btn-secondary:hover{border-color:var(--pr);color:var(--pr)}
+.btn-warn{background:#4a1515;color:var(--err);border:1px solid #8c1d18}
+.btn-warn:hover{background:#5c1a1a}
+.btn-tonal{background:#1a3a1a;color:var(--ok);border:1px solid #2a5a2a}
+.btn-tonal:hover{background:#1e4a1e}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+/* Scan */
+.scan-item{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--out);font-size:11px}
+.scan-sw{width:18px;height:18px;border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px}
+.scan-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scan-val{color:var(--onsv);font-family:monospace;font-size:10px}
+.scan-badge{font-size:10px;padding:2px 5px;border-radius:4px;background:var(--sf2);color:var(--onsv)}
+
+/* Conflict box */
+.conflict-box{background:#3a2a00;border:1px solid #6a4800;border-radius:8px;padding:10px;margin-bottom:10px}
+.conflict-box h4{color:var(--warn);font-size:12px;margin-bottom:6px}
+.conflict-item{font-size:11px;color:var(--onsv);padding:2px 0;border-bottom:1px solid #4a3800;display:flex;gap:6px}
+.conflict-item span{color:var(--warn)}
+/* Code / Dart */
+pre{background:var(--sf2);border-radius:8px;padding:12px;font-size:11px;overflow-x:auto;color:#c9d1d9;line-height:1.6;white-space:pre-wrap;word-break:break-all;max-height:400px}
+.kw{color:#79c0ff}.cl{color:#ffa657}.st{color:#a5d6ff}.cm{color:#8b949e}
+/* Dart export */
+#dartOutput{display:none}
+.dart-toolbar{display:flex;gap:6px;margin-bottom:8px}
+.dart-toolbar button{flex:1;padding:8px;border:none;border-radius:8px;font-size:12px;cursor:pointer;font-weight:500;transition:.12s}
+#btnCopyDart{background:var(--pr);color:var(--on-pr)}
+#btnDownloadDart{background:var(--sf2);color:var(--ons);border:1px solid var(--out)}
+#btnDownloadDart:hover{border-color:var(--pr);color:var(--pr)}
+
+
+/* Reference tab */
+.ref-section{margin-bottom:14px}
+.ref-h{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--onsv);margin-bottom:7px;padding-bottom:4px;border-bottom:1px solid var(--out)}
+.ref-table{width:100%;border-collapse:collapse;font-size:11px}
+.ref-table th{text-align:left;color:var(--onsv);font-weight:600;padding:3px 6px;border-bottom:1px solid var(--out)}
+.ref-table td{padding:3px 6px;border-bottom:1px solid #2b2930;vertical-align:top;line-height:1.5}
+.ref-table tr:hover td{background:var(--sf2)}
+.tok{font-family:'Roboto Mono',monospace;color:var(--pr);font-size:10px}
+.dart{font-family:'Roboto Mono',monospace;color:#a5d6ff;font-size:10px}
+.ref-note{font-size:10px;color:var(--onsv);line-height:1.5;background:var(--sf2);border-radius:6px;padding:7px 9px;margin-bottom:8px}
+.ref-chip{display:inline-block;background:#381e72;color:var(--pr);border-radius:4px;padding:1px 6px;font-size:9px;font-family:monospace;margin:1px}
+/* Validation */
+.val-row{display:flex;align-items:flex-start;gap:7px;padding:6px 0;border-bottom:1px solid var(--out);font-size:11px}
+.val-icon{flex-shrink:0;width:16px;text-align:center;margin-top:1px}
+.val-msg{flex:1;line-height:1.4}
+.val-tok{font-family:monospace;color:var(--pr);font-size:10px}
+.val-ok{color:var(--ok)}.val-warn{color:var(--warn)}.val-err{color:var(--err)}
+/* Toast */
+.sem-remove{background:none;border:none;cursor:pointer;color:var(--onsv);font-size:12px;padding:2px 4px;border-radius:4px;margin-left:4px;opacity:0.6}
+.sem-remove:hover{opacity:1;color:var(--err)}
+.sem-row{display:flex;align-items:center;gap:6px}
+#toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#4a4458;color:var(--ons);padding:8px 16px;border-radius:18px;font-size:12px;display:none;z-index:999;border:1px solid var(--pr);white-space:nowrap}
+.count-badge{font-size:10px;background:var(--sf3);border-radius:4px;padding:2px 6px;color:var(--pr);margin-left:auto}
+/* Collapsible sections */
+details{margin-bottom:6px}
+details summary{list-style:none;cursor:pointer;font-size:12px;color:var(--onsv);padding:4px 0;display:flex;align-items:center;gap:4px}
+details summary::before{content:"▶";font-size:9px;transition:.15s}
+details[open] summary::before{content:"▼"}
+details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+
+<header>
+  <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="6" fill="#381e72"/><path d="M6 20L14 8l8 12" stroke="#d0bcff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="14" r="3" fill="#d0bcff"/></svg>
+  <h1>M3 → Flutter Tokens</h1>
+  <span>Material Design 3</span>
+</header>
+
+<div class="tabs">
+  <div class="tab active" data-tab="generate">Generate</div>
+  <div class="tab" data-tab="bind">Bind</div>
+  <div class="tab" data-tab="scan">Scan</div>
+  <div class="tab" data-tab="ref">M3 Ref</div>
+  <div class="tab" data-tab="legacy">Legacy</div>
+  <div class="tab" data-tab="flutter">Flutter</div>
+  <div class="tab" data-tab="export">Export</div>
+</div>
+
+<!-- ══ GENERATE ══════════════════════════════════════════════════════════════ -->
+<div class="panel active" id="tab-generate">
+
+  <div class="card">
+    <div class="card-title">Seed Colors</div>
+    <div class="row"><label>Primary</label><input type="color" id="c-primary" value="#6750A4"><input type="text" id="h-primary" value="#6750A4" maxlength="7"></div>
+    <div class="row"><label>Secondary</label><input type="color" id="c-secondary" value="#625B71"><input type="text" id="h-secondary" value="#625B71" maxlength="7"></div>
+    <div class="row"><label>Tertiary</label><input type="color" id="c-tertiary" value="#7D5260"><input type="text" id="h-tertiary" value="#7D5260" maxlength="7"></div>
+    <div class="row"><label>Neutral</label><input type="color" id="c-neutral" value="#605D62"><input type="text" id="h-neutral" value="#605D62" maxlength="7"></div>
+    <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--out);display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+      <span style="font-size:11px;color:var(--onsv)">Semantic roles</span>
+      <div id="semanticToggleWrap" style="display:flex;gap:4px;flex-wrap:wrap"></div>
+    </div>
+    <div id="semanticRoles">
+      <div class="row sem-row" data-role="success"><label>Success</label><input type="color" id="c-success" value="#11AF4B"><input type="text" id="h-success" value="#11AF4B" maxlength="7"><button class="sem-remove" data-role="success" title="Remove">✕</button></div>
+      <div class="row sem-row" data-role="warning"><label>Warning</label><input type="color" id="c-warning" value="#FF7300"><input type="text" id="h-warning" value="#FF7300" maxlength="7"><button class="sem-remove" data-role="warning" title="Remove">✕</button></div>
+      <div class="row sem-row" data-role="error"><label>Error</label><input type="color" id="c-error-sem" value="#B3261E"><input type="text" id="h-error-sem" value="#B3261E" maxlength="7"><button class="sem-remove" data-role="error" title="Remove">✕</button></div>
+      <div class="row sem-row" data-role="positive"><label style="color:var(--onsv)">Positive</label><input type="color" id="c-positive" value="#11AF4B" disabled style="opacity:0.5"><input type="text" id="h-positive" value="#11AF4B" maxlength="7" disabled style="opacity:0.5"><span style="font-size:10px;color:var(--onsv);margin-left:4px">= Success</span><button class="sem-remove" data-role="positive" title="Remove">✕</button></div>
+      <div class="row sem-row" data-role="negative"><label style="color:var(--onsv)">Negative</label><input type="color" id="c-negative" value="#B3261E" disabled style="opacity:0.5"><input type="text" id="h-negative" value="#B3261E" maxlength="7" disabled style="opacity:0.5"><span style="font-size:10px;color:var(--onsv);margin-left:4px">= Error</span><button class="sem-remove" data-role="negative" title="Remove">✕</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Custom Color Roles</div>
+    <div class="custom-color-list" id="customColorList"></div>
+    <button id="addCustomBtn">+ Add Custom Color Role</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Token Categories</div>
+    <div class="chip-grid" id="catGrid">
+      <label class="chip checked"><input type="checkbox" value="color" checked> Color</label>
+      <label class="chip checked"><input type="checkbox" value="typography" checked> Typography</label>
+      <label class="chip checked"><input type="checkbox" value="shape" checked> Shape</label>
+      <label class="chip checked"><input type="checkbox" value="spacing" checked> Spacing</label>
+      <label class="chip checked"><input type="checkbox" value="elevation" checked> Elevation</label>
+      <label class="chip checked"><input type="checkbox" value="motion" checked> Motion</label>
+      <label class="chip checked"><input type="checkbox" value="opacity" checked> Opacity</label>
+
+    </div>
+  </div>
+
+  <div class="card" id="palettePreview">
+    <div class="card-title">Tonal Palette Preview</div>
+    <div class="pal-mode-toggle">
+      <div class="pal-mode-btn active" data-mode="light">☀ Light</div>
+      <div class="pal-mode-btn" data-mode="dark">☾ Dark</div>
+      <div class="pal-mode-btn" data-mode="both">Both</div>
+    </div>
+    <div id="paletteRows"></div>
+  </div>
+
+  <div id="progressBar"><div id="progressFill"></div></div>
+  <div id="statusMsg"></div>
+  <button class="btn btn-primary" id="btnGenerate">⚡ Generate Material 3 Tokens</button>
+
+  <!-- ── Migrate M3 Variables ───────────────────────────────────────────────── -->
+  <div style="margin-top:10px;background:var(--sf);border:1px solid var(--out);border-radius:var(--r);padding:11px 13px">
+    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--onsv);margin-bottom:6px">Step 1 — Migrate Old M3 Variables</div>
+    <p style="font-size:11px;color:var(--onsv);margin-bottom:8px;line-height:1.5">
+      Re-points existing <code>Schemes/*</code> variables from the old M3 collection to the newly generated <code>sys/color/*</code> variables, then deletes the old collection.
+      Run this if your file already has an M3 Schemes variable collection.
+    </p>
+    <div id="migrateProgressWrap" style="display:none;margin-bottom:8px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px">
+        <span id="migrateStatusMsg" style="font-size:11px;color:var(--onsv);flex:1;margin-right:8px"></span>
+        <span id="migratePct" style="font-size:11px;color:var(--pr);font-weight:600;min-width:32px;text-align:right">0%</span>
+      </div>
+      <div style="height:3px;background:var(--sf2);border-radius:3px;overflow:hidden">
+        <div id="migrateProgressFill" style="height:100%;background:var(--pr);border-radius:3px;width:0%;transition:width 0.3s ease"></div>
+      </div>
+    </div>
+    <div id="migrateResult" style="display:none;margin-bottom:8px;font-size:11px;padding:7px 9px;background:var(--sf2);border-radius:8px;border:1px solid var(--out);line-height:1.7"></div>
+    <button class="btn btn-secondary" id="btnMigrateSchemes" style="margin-top:0">🔄 Migrate Old M3 Variables → New</button>
+  </div>
+
+  <!-- ── Step 2: Consolidate kit collections into M3 Kit ───────────────────── -->
+  <div style="margin-top:8px;background:var(--sf);border:1px solid var(--out);border-radius:var(--r);padding:11px 13px">
+    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--onsv);margin-bottom:6px">Step 2 — Consolidate Kit Collections → M3 Kit</div>
+    <p style="font-size:11px;color:var(--onsv);margin-bottom:8px;line-height:1.5">
+      Merges <code>Font theme</code>, <code>Shape</code>, and <code>Typescale</code> into a single <strong>M3 Kit</strong> collection.
+      All aliases are updated automatically. Original collections are deleted.
+      Run once after Generate is complete.
+    </p>
+    <div id="consolidateProgressWrap" style="display:none;margin-bottom:8px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px">
+        <span id="consolidateStatusMsg" style="font-size:11px;color:var(--onsv);flex:1;margin-right:8px"></span>
+        <span id="consolidatePct" style="font-size:11px;color:var(--pr);font-weight:600;min-width:32px;text-align:right">0%</span>
+      </div>
+      <div style="height:3px;background:var(--sf2);border-radius:3px;overflow:hidden">
+        <div id="consolidateProgressFill" style="height:100%;background:var(--pr);border-radius:3px;width:0%;transition:width 0.3s ease"></div>
+      </div>
+    </div>
+    <div id="consolidateResult" style="display:none;margin-bottom:8px;font-size:11px;padding:7px 9px;background:var(--sf2);border-radius:8px;border:1px solid var(--out);line-height:1.7"></div>
+    <button class="btn btn-secondary" id="btnConsolidate" style="margin-top:0">🗂 Consolidate → M3 Kit</button>
+  </div>
+
+  <!-- ── Step 3: Link all fills → variables (styles + raw hex) ─────────────── -->
+  <div style="margin-top:8px;background:var(--sf);border:1px solid var(--out);border-radius:var(--r);padding:11px 13px">
+    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--onsv);margin-bottom:6px">Step 3 — Link All Fills → Variables</div>
+    <p style="font-size:11px;color:var(--onsv);margin-bottom:8px;line-height:1.5">
+      One pass handles everything: nodes with M3 paint styles get bound to <code>sys/color/*</code>,
+      nodes with raw hex fills get matched to <code>ref/palette/*</code> by exact colour.
+      Styles that were replaced are deleted.
+    </p>
+    <div id="linkProgressWrap" style="display:none;margin-bottom:8px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px">
+        <span id="linkStatusMsg" style="font-size:11px;color:var(--onsv);flex:1;margin-right:8px"></span>
+        <span id="linkPct" style="font-size:11px;color:var(--pr);font-weight:600;min-width:32px;text-align:right">0%</span>
+      </div>
+      <div style="height:3px;background:var(--sf2);border-radius:3px;overflow:hidden">
+        <div id="linkProgressFill" style="height:100%;background:var(--pr);border-radius:3px;width:0%;transition:width 0.3s ease"></div>
+      </div>
+    </div>
+    <div id="linkRefResult" style="display:none;margin-bottom:8px;font-size:11px;padding:7px 9px;background:var(--sf2);border-radius:8px;border:1px solid var(--out);line-height:1.7"></div>
+    <button class="btn btn-secondary" id="btnLinkRef" style="margin-top:0">🔗 Link All Fills → Variables</button>
+  </div>
+
+</div>
+
+<!-- ══ BIND ════════════════════════════════════════════════════════════════════ -->
+<div class="panel" id="tab-bind">
+
+  <!-- ── Step 1: Generate Component Tokens ─────────────────────────────────── -->
+  <div class="card">
+    <div class="card-title">
+      <span style="background:var(--pr);color:var(--on-pr);border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">1</span>
+      Generate Component Tokens
+    </div>
+    <p style="font-size:12px;color:var(--onsv);margin-bottom:10px">
+      Creates all <code>comp/*</code> variables in the Variables panel — color, shape, elevation and typography tokens.<br>
+      <strong>Requires M3 Color + Shape + Elevation to exist.</strong> Run Generate tab first if needed.
+    </p>
+
+    <!-- Progress for step 1 -->
+    <div id="compTokensProgressWrap" style="display:none;margin-bottom:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+        <span id="compTokensStatusMsg" style="font-size:12px;color:var(--onsv);flex:1;margin-right:8px"></span>
+        <span id="compTokensPct" style="font-size:11px;color:var(--pr);font-weight:600;min-width:32px;text-align:right">0%</span>
+      </div>
+      <div style="height:4px;background:var(--sf2);border-radius:3px;overflow:hidden">
+        <div id="compTokensProgressFill" style="height:100%;background:var(--pr);border-radius:3px;width:0%;transition:width 0.3s ease"></div>
+      </div>
+    </div>
+
+    <div id="compTokensResult" style="display:none;margin-bottom:8px;font-size:12px;padding:8px;background:var(--sf2);border-radius:8px;border:1px solid var(--out)"></div>
+
+    <button class="btn btn-secondary" id="btnGenCompTokens">📦 Generate Component Tokens</button>
+  </div>
+
+  <!-- ── Step 2: Link to Components ────────────────────────────────────────── -->
+  <div class="card">
+    <div class="card-title">
+      <span style="background:var(--sf3);color:var(--ons);border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0" id="step2Badge">2</span>
+      Link to Components
+    </div>
+    <p style="font-size:12px;color:var(--onsv);margin-bottom:10px">
+      Binds master component layer fills &amp; strokes to <code>comp/*</code> tokens.<br>
+      State layers → <code>sys/state/*</code> (per M3 spec).<br>
+      <strong>Only master components are affected — instances update automatically.</strong>
+    </p>
+
+    <button class="btn btn-secondary" id="btnBindScan" style="margin-bottom:10px">🔍 Detect Components</button>
+
+    <div id="bindPageList" style="display:none">
+      <div style="font-size:12px;font-weight:600;color:var(--ons);margin-bottom:6px">
+        Select pages to bind:
+        <span style="float:right;font-size:11px;color:var(--onsv)" id="bindSelectAll">
+          <a href="#" id="btnBindSelectAll" style="color:var(--pr);text-decoration:none">Select all</a> /
+          <a href="#" id="btnBindSelectNone" style="color:var(--pr);text-decoration:none">None</a>
+        </span>
+      </div>
+      <div id="bindPageItems" style="max-height:220px;overflow-y:auto;border:1px solid var(--out);border-radius:8px;padding:4px"></div>
+
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button class="btn btn-secondary" id="btnBindDryRun" style="flex:1">🔍 Dry Run</button>
+        <button class="btn btn-warn"      id="btnBindRun"    style="flex:1">🔗 Link to Components</button>
+      </div>
+
+      <div id="bindProgressWrap" style="display:none;margin-top:10px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+          <span id="bindStatusMsg" style="font-size:12px;color:var(--onsv);flex:1;margin-right:8px"></span>
+          <span id="bindPct" style="font-size:11px;color:var(--pr);font-weight:600;min-width:32px;text-align:right">0%</span>
+        </div>
+        <div style="height:6px;background:var(--sf2);border-radius:3px;overflow:hidden;margin-bottom:8px">
+          <div id="bindProgressFill" style="height:100%;background:var(--pr);border-radius:3px;width:0%;transition:width 0.3s ease"></div>
+        </div>
+        <button id="btnStopBind" style="width:100%;padding:7px;border:1px solid var(--err);border-radius:8px;background:#3a0f0f;color:var(--err);font-size:12px;font-weight:600;cursor:pointer">⏹ Stop</button>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div id="bindResults" style="display:none;margin-top:12px">
+      <details open>
+        <summary>✅ Bound <span id="bindBoundCount" class="count-badge">0</span></summary>
+        <div id="bindBoundList" style="max-height:160px;overflow-y:auto;font-size:11px;color:var(--onsv);padding:4px 0"></div>
+      </details>
+      <details>
+        <summary>🔗 Re-aliased <span id="bindRealiasedCount" class="count-badge">0</span></summary>
+        <div id="bindRealiasedList" style="max-height:100px;overflow-y:auto;font-size:11px;color:var(--onsv);padding:4px 0"></div>
+      </details>
+      <details>
+        <summary>⚠ Skipped <span id="bindSkippedCount" class="count-badge">0</span></summary>
+        <div id="bindSkippedList" style="max-height:120px;overflow-y:auto;font-size:11px;color:var(--onsv);padding:4px 0"></div>
+      </details>
+      <details>
+        <summary>❌ Errors <span id="bindErrorCount" class="count-badge">0</span></summary>
+        <div id="bindErrorList" style="max-height:120px;overflow-y:auto;font-size:11px;color:var(--err);padding:4px 0"></div>
+      </details>
+    </div>
+  </div>
+
+  <!-- ── Step 3: Link State Opacity ────────────────────────────────────────── -->
+  <div class="card">
+    <div class="card-title">
+      <span style="background:var(--sf3);color:var(--ons);border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">3</span>
+      Link State Opacity
+    </div>
+    <p style="font-size:12px;color:var(--onsv);margin-bottom:10px;line-height:1.6">
+      Binds layer <strong>opacity</strong> properties to M3 Kit state variables:<br>
+      <code>38%</code> opacity → <code>sys/state/disabled/content-opacity</code><br>
+      <code>12%</code> opacity → <code>sys/state/disabled/container-opacity</code><br>
+      <span style="font-size:11px;opacity:.7">Scans all master components across the file. Skips layers already bound.</span>
+    </p>
+    <div id="stateOpProgressWrap" style="display:none;margin-bottom:8px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px">
+        <span id="stateOpMsg" style="font-size:11px;color:var(--onsv);flex:1;margin-right:8px"></span>
+        <span id="stateOpPct" style="font-size:11px;color:var(--pr);font-weight:600;min-width:32px;text-align:right">0%</span>
+      </div>
+      <div style="height:3px;background:var(--sf2);border-radius:3px;overflow:hidden">
+        <div id="stateOpProgressFill" style="height:100%;background:var(--pr);border-radius:3px;width:0%;transition:width .3s"></div>
+      </div>
+    </div>
+    <div id="stateOpResult" style="display:none;margin-bottom:8px;font-size:11px;padding:7px 9px;background:var(--sf2);border-radius:8px;border:1px solid var(--out);line-height:1.8"></div>
+    <button class="btn btn-secondary" id="btnLinkStateOpacity">🔗 Link State Opacity</button>
+  </div>
+
+  <!-- ── Step 4: Link Corner Radius ────────────────────────────────────────── -->
+  <div class="card">
+    <div class="card-title">
+      <span style="background:var(--sf3);color:var(--ons);border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">4</span>
+      Link Corner Radius to Sys Tokens
+    </div>
+    <p style="font-size:12px;color:var(--onsv);margin-bottom:10px;line-height:1.6">
+      Removes all <code>comp/*shape*</code> variables and re-binds every corner radius
+      property directly to <code>sys/shape/corner/*</code> on master component layers.<br>
+      Layers bound to comp shape tokens are upgraded to the sys token directly.
+      Layers with raw values are matched to nearest M3 step (0, 4, 8, 12, 16, 20, 28, 32, 48, 1000+).<br>
+      <span style="font-size:11px;opacity:.7">Correct M3 + Flutter approach — no comp-level shape indirection needed.</span>
+    </p>
+    <div id="cornerProgressWrap" style="display:none;margin-bottom:8px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px">
+        <span id="cornerMsg" style="font-size:11px;color:var(--onsv);flex:1;margin-right:8px"></span>
+        <span id="cornerPct" style="font-size:11px;color:var(--pr);font-weight:600;min-width:32px;text-align:right">0%</span>
+      </div>
+      <div style="height:3px;background:var(--sf2);border-radius:3px;overflow:hidden">
+        <div id="cornerProgressFill" style="height:100%;background:var(--pr);border-radius:3px;width:0%;transition:width .3s"></div>
+      </div>
+    </div>
+    <div id="cornerResult" style="display:none;margin-bottom:8px;font-size:11px;padding:7px 9px;background:var(--sf2);border-radius:8px;border:1px solid var(--out);line-height:1.8"></div>
+    <button class="btn btn-warn" id="btnLinkCornerRadius">🔗 Remove Comp Shape &amp; Link to Sys</button>
+  </div>
+
+</div>
+
+<div class="panel" id="tab-scan">
+  <div class="card">
+    <div class="card-title">Scan Current File</div>
+    <p style="font-size:12px;color:var(--onsv);margin-bottom:10px">Detects color/text styles and old variable collections that can be migrated.</p>
+    <button class="btn btn-secondary" id="btnScan">🔍 Scan File</button>
+  </div>
+  <div class="card" id="scanResultCard" style="display:none">
+    <div class="card-title">
+      Detected Styles &amp; Collections
+      <span class="count-badge" id="scanCount"></span>
+    </div>
+    <div id="scanList" style="max-height:340px;overflow-y:auto"></div>
+  </div>
+</div>
+
+<!-- ══ FLUTTER CODE REFERENCE ════════════════════════════════════════════════ -->
+
+
+<div class="panel" id="tab-ref">
+
+  <!-- Validate button -->
+  <div class="card" style="margin-bottom:10px">
+    <div class="card-title">🔍 Token Validation</div>
+    <div style="font-size:11px;color:var(--onsv);margin-bottom:8px">Check your current variables against M3 spec and Flutter conventions.</div>
+    <button class="btn btn-secondary" id="btnValidate" style="margin-bottom:8px">✦ Validate Tokens</button>
+    <div id="valResults" style="display:none">
+      <div id="valSummary" style="font-size:11px;margin-bottom:8px"></div>
+      <div id="valList"></div>
+    </div>
+  </div>
+
+  <!-- M3 Token Structure -->
+  <div class="ref-section">
+    <div class="ref-h">M3 Token Architecture</div>
+    <div class="ref-note">Three-tier system: <strong style="color:var(--pr)">Ref → Sys → Comp</strong>. Never alias Comp → Ref directly.</div>
+    <table class="ref-table">
+      <tr><th>Tier</th><th>Collection</th><th>Example</th></tr>
+      <tr><td>Reference</td><td>Ref Tokens</td><td><span class="tok">ref/palette/primary/40</span></td></tr>
+      <tr><td>System</td><td>M3 Color</td><td><span class="tok">sys/color/primary</span></td></tr>
+      <tr><td>Component</td><td>Component Tokens</td><td><span class="tok">comp/button/filled/container-color</span></td></tr>
+    </table>
+  </div>
+
+  <!-- Color roles -->
+  <div class="ref-section">
+    <div class="ref-h">System Color Roles → Flutter</div>
+    <table class="ref-table">
+      <tr><th>Token</th><th>Flutter</th></tr>
+      <tr><td><span class="tok">sys/color/primary</span></td><td><span class="dart">colorScheme.primary</span></td></tr>
+      <tr><td><span class="tok">sys/color/on-primary</span></td><td><span class="dart">colorScheme.onPrimary</span></td></tr>
+      <tr><td><span class="tok">sys/color/primary-container</span></td><td><span class="dart">colorScheme.primaryContainer</span></td></tr>
+      <tr><td><span class="tok">sys/color/on-primary-container</span></td><td><span class="dart">colorScheme.onPrimaryContainer</span></td></tr>
+      <tr><td><span class="tok">sys/color/secondary</span></td><td><span class="dart">colorScheme.secondary</span></td></tr>
+      <tr><td><span class="tok">sys/color/surface</span></td><td><span class="dart">colorScheme.surface</span></td></tr>
+      <tr><td><span class="tok">sys/color/surface-container</span></td><td><span class="dart">colorScheme.surfaceContainer</span></td></tr>
+      <tr><td><span class="tok">sys/color/on-surface</span></td><td><span class="dart">colorScheme.onSurface</span></td></tr>
+      <tr><td><span class="tok">sys/color/outline</span></td><td><span class="dart">colorScheme.outline</span></td></tr>
+      <tr><td><span class="tok">sys/color/outline-variant</span></td><td><span class="dart">colorScheme.outlineVariant</span></td></tr>
+      <tr><td><span class="tok">sys/color/error</span></td><td><span class="dart">colorScheme.error</span></td></tr>
+    </table>
+  </div>
+
+  <!-- State layers -->
+  <div class="ref-section">
+    <div class="ref-h">State Layer Tokens → Flutter Opacity</div>
+    <div class="ref-note">State layers always alias <span class="tok">sys/state/{Role}/Opacity-{n}</span>, never a raw color.</div>
+    <table class="ref-table">
+      <tr><th>State</th><th>Opacity</th><th>Flutter</th></tr>
+      <tr><td>Hovered</td><td>8%</td><td><span class="dart">withOpacity(0.08)</span></td></tr>
+      <tr><td>Focused</td><td>10%</td><td><span class="dart">withOpacity(0.10)</span></td></tr>
+      <tr><td>Pressed</td><td>10%</td><td><span class="dart">withOpacity(0.10)</span></td></tr>
+      <tr><td>Dragged</td><td>16%</td><td><span class="dart">withOpacity(0.16)</span></td></tr>
+      <tr><td>Disabled container</td><td>12%</td><td><span class="dart">withOpacity(0.12)</span></td></tr>
+      <tr><td>Disabled content</td><td>38%</td><td><span class="dart">withOpacity(0.38)</span></td></tr>
+    </table>
+  </div>
+
+  <!-- Component token naming -->
+  <div class="ref-section">
+    <div class="ref-h">Component Token Naming Rules</div>
+    <div class="ref-note">
+      Pattern: <span class="tok">comp/{component}/{variant}/{prefix}{suffix}</span><br><br>
+      <strong style="color:var(--ons)">Valid suffixes:</strong><br>
+      <span class="ref-chip">container-color</span>
+      <span class="ref-chip">label-color</span>
+      <span class="ref-chip">icon-color</span>
+      <span class="ref-chip">outline-color</span>
+      <span class="ref-chip">supporting-text-color</span>
+      <span class="ref-chip">leading-icon-color</span>
+      <span class="ref-chip">trailing-icon-color</span>
+      <span class="ref-chip">active-indicator-color</span>
+      <span class="ref-chip">drag-handle-color</span>
+      <span class="ref-chip">hover-state-layer-color</span>
+      <span class="ref-chip">focus-state-layer-color</span>
+      <span class="ref-chip">pressed-state-layer-color</span>
+      <br><br>
+      <strong style="color:var(--ons)">Valid prefixes:</strong><br>
+      <span class="ref-chip">disabled-</span>
+      <span class="ref-chip">selected-</span>
+      <span class="ref-chip">unselected-</span>
+      <span class="ref-chip">error-</span>
+      (none = enabled/default state)
+    </div>
+    <table class="ref-table">
+      <tr><th>Example token</th><th>Aliases</th></tr>
+      <tr><td><span class="tok">comp/button/filled/container-color</span></td><td><span class="tok">sys/color/primary</span></td></tr>
+      <tr><td><span class="tok">comp/button/filled/disabled-container-color</span></td><td><span class="tok">sys/color/on-surface</span></td></tr>
+      <tr><td><span class="tok">comp/button/filled/hover-state-layer-color</span></td><td><span class="tok">sys/state/On-Primary/Opacity-08</span></td></tr>
+      <tr><td><span class="tok">comp/fab/primary/container-color</span></td><td><span class="tok">sys/color/primary-container</span></td></tr>
+    </table>
+  </div>
+
+  <!-- Shape -->
+  <div class="ref-section">
+    <div class="ref-h">Shape Scale → Flutter BorderRadius</div>
+    <table class="ref-table">
+      <tr><th>Token</th><th>Radius</th><th>Flutter</th></tr>
+      <tr><td><span class="tok">sys/shape/corner/none</span></td><td>0</td><td><span class="dart">BorderRadius.zero</span></td></tr>
+      <tr><td><span class="tok">sys/shape/corner/extra-small</span></td><td>4</td><td><span class="dart">BorderRadius.circular(4)</span></td></tr>
+      <tr><td><span class="tok">sys/shape/corner/small</span></td><td>8</td><td><span class="dart">BorderRadius.circular(8)</span></td></tr>
+      <tr><td><span class="tok">sys/shape/corner/medium</span></td><td>12</td><td><span class="dart">BorderRadius.circular(12)</span></td></tr>
+      <tr><td><span class="tok">sys/shape/corner/large</span></td><td>16</td><td><span class="dart">BorderRadius.circular(16)</span></td></tr>
+      <tr><td><span class="tok">sys/shape/corner/extra-large</span></td><td>28</td><td><span class="dart">BorderRadius.circular(28)</span></td></tr>
+      <tr><td><span class="tok">sys/shape/corner/full</span></td><td>50</td><td><span class="dart">const StadiumBorder()</span></td></tr>
+    </table>
+  </div>
+
+  <!-- Typography -->
+  <div class="ref-section">
+    <div class="ref-h">Typescale → Flutter TextTheme</div>
+    <table class="ref-table">
+      <tr><th>Token prefix</th><th>Flutter</th></tr>
+      <tr><td><span class="tok">sys/typescale/display-large</span></td><td><span class="dart">textTheme.displayLarge</span></td></tr>
+      <tr><td><span class="tok">sys/typescale/headline-medium</span></td><td><span class="dart">textTheme.headlineMedium</span></td></tr>
+      <tr><td><span class="tok">sys/typescale/title-large</span></td><td><span class="dart">textTheme.titleLarge</span></td></tr>
+      <tr><td><span class="tok">sys/typescale/body-medium</span></td><td><span class="dart">textTheme.bodyMedium</span></td></tr>
+      <tr><td><span class="tok">sys/typescale/label-large</span></td><td><span class="dart">textTheme.labelLarge</span></td></tr>
+    </table>
+  </div>
+
+</div>
+<div class="panel" id="tab-flutter">
+  <div class="card">
+    <div class="card-title">✦ Write Flutter Code Syntax</div>
+    <p style="font-size:12px;color:var(--onsv);margin-bottom:10px;line-height:1.6">
+      Scans all variables in <strong>all collections</strong> and writes their Flutter code expression into the <strong>WEB Code Syntax</strong> field. Devs can then copy-paste directly from Figma's Dev Mode.
+    </p>
+    <button class="btn btn-primary" id="btnWriteFlutterSyntax">✍ Write Flutter Syntax to All Variables</button>
+    <div id="flutterSyntaxProgress" style="display:none;margin-top:8px">
+      <div style="height:3px;background:var(--sf2);border-radius:2px;overflow:hidden;margin-bottom:6px">
+        <div id="flutterSyntaxFill" style="height:100%;background:var(--pr);width:0%;transition:width .3s"></div>
+      </div>
+      <div id="flutterSyntaxMsg" style="font-size:11px;color:var(--onsv)">Scanning…</div>
+    </div>
+    <div id="flutterSyntaxResult" style="display:none;margin-top:8px;font-size:12px"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Syntax Reference</div>
+    <p style="font-size:11px;color:var(--onsv);margin-bottom:8px">Each token group maps to a Flutter expression:</p>
+    <table style="width:100%;border-collapse:collapse;font-size:11px">
+      <tr><th style="text-align:left;color:var(--onsv);padding:3px 6px;border-bottom:1px solid var(--out)">Token</th><th style="text-align:left;color:var(--onsv);padding:3px 6px;border-bottom:1px solid var(--out)">Flutter</th></tr>
+      <tr><td style="padding:3px 6px;border-bottom:1px solid var(--sf2);color:var(--pr)">sys/color/primary</td><td style="padding:3px 6px;border-bottom:1px solid var(--sf2);font-family:monospace;font-size:10px">Theme.of(context).colorScheme.primary</td></tr>
+      <tr><td style="padding:3px 6px;border-bottom:1px solid var(--sf2);color:var(--pr)">sys/color/on-surface-variant</td><td style="padding:3px 6px;border-bottom:1px solid var(--sf2);font-family:monospace;font-size:10px">Theme.of(context).colorScheme.onSurfaceVariant</td></tr>
+      <tr><td style="padding:3px 6px;border-bottom:1px solid var(--sf2);color:var(--pr)">sys/state/Primary/Opacity-08</td><td style="padding:3px 6px;border-bottom:1px solid var(--sf2);font-family:monospace;font-size:10px">colorScheme.primary.withValues(alpha: 0.08)</td></tr>
+      <tr><td style="padding:3px 6px;border-bottom:1px solid var(--sf2);color:var(--pr)">comp/button/filled/container-color</td><td style="padding:3px 6px;border-bottom:1px solid var(--sf2);font-family:monospace;font-size:10px">ButtonStyle(backgroundColor: …)</td></tr>
+      <tr><td style="padding:3px 6px;border-bottom:1px solid var(--sf2);color:var(--pr)">sys/shape/corner/medium</td><td style="padding:3px 6px;border-bottom:1px solid var(--sf2);font-family:monospace;font-size:10px">BorderRadius.circular(12)</td></tr>
+      <tr><td style="padding:3px 6px;border-bottom:1px solid var(--sf2);color:var(--pr)">sys/typescale/body-large/size</td><td style="padding:3px 6px;border-bottom:1px solid var(--sf2);font-family:monospace;font-size:10px">Theme.of(context).textTheme.bodyLarge?.fontSize</td></tr>
+      <tr><td style="padding:3px 6px;border-bottom:1px solid var(--sf2);color:var(--pr)">ref/palette/primary/40</td><td style="padding:3px 6px;border-bottom:1px solid var(--sf2);font-family:monospace;font-size:10px">Color(0xFF6750A4) // primary40</td></tr>
+      <tr><td style="padding:3px 6px;color:var(--pr)">sys/elevation/level2</td><td style="padding:3px 6px;font-family:monospace;font-size:10px">Material(elevation: 3)</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ══ LEGACY ══════════════════════════════════════════════════════════════════ -->
+<div class="panel" id="tab-legacy">
+
+  <div class="card">
+    <div class="card-title">Legacy Modes</div>
+    <p style="font-size:12px;color:var(--onsv);line-height:1.6">
+      Tools for managing <strong>Legacy-Light/Dark</strong> modes in M3 Color and generating a
+      <strong>New</strong> palette mode in Ref Tokens from custom seed colors.
+    </p>
+  </div>
+
+  <!-- New Palette Mode -->
+  <div class="card">
+    <div class="card-title">New Palette Mode (Ref Tokens)</div>
+    <p style="font-size:12px;color:var(--onsv);margin-bottom:10px;line-height:1.6">
+      Enter seed colors. Full M3 tonal palettes (tones 0–100) are generated and written into a
+      <strong>New</strong> mode in the Ref Tokens collection.
+    </p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">
+      <div class="row" style="margin:0"><label style="width:68px;font-size:11px">Primary</label><input type="color" id="np-primary" value="#2E51FF"><input type="text" id="nh-primary" value="#2E51FF" maxlength="7"></div>
+      <div class="row" style="margin:0"><label style="width:68px;font-size:11px">Secondary</label><input type="color" id="np-secondary" value="#993BF1"><input type="text" id="nh-secondary" value="#993BF1" maxlength="7"></div>
+      <div class="row" style="margin:0"><label style="width:68px;font-size:11px">Tertiary</label><input type="color" id="np-tertiary" value="#00B5E0"><input type="text" id="nh-tertiary" value="#00B5E0" maxlength="7"></div>
+      <div class="row" style="margin:0"><label style="width:68px;font-size:11px">Error</label><input type="color" id="np-error" value="#CF1717"><input type="text" id="nh-error" value="#CF1717" maxlength="7"></div>
+      <div class="row" style="margin:0"><label style="width:68px;font-size:11px">Success</label><input type="color" id="np-success" value="#11AF4B"><input type="text" id="nh-success" value="#11AF4B" maxlength="7"></div>
+      <div class="row" style="margin:0"><label style="width:68px;font-size:11px">Warning</label><input type="color" id="np-warning" value="#FF7300"><input type="text" id="nh-warning" value="#FF7300" maxlength="7"></div>
+    </div>
+    <div id="newPalProgressWrap" style="display:none;margin-bottom:8px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px">
+        <span id="newPalMsg" style="font-size:11px;color:var(--onsv);flex:1;margin-right:8px"></span>
+        <span id="newPalPct" style="font-size:11px;color:var(--pr);font-weight:600;min-width:32px;text-align:right">0%</span>
+      </div>
+      <div style="height:3px;background:var(--sf2);border-radius:3px;overflow:hidden">
+        <div id="newPalProgressFill" style="height:100%;background:var(--pr);border-radius:3px;width:0%;transition:width .3s"></div>
+      </div>
+    </div>
+    <div id="newPalResult" style="display:none;margin-bottom:8px;font-size:11px;padding:7px 9px;background:var(--sf2);border-radius:8px;border:1px solid var(--out);line-height:1.8"></div>
+    <button class="btn btn-primary" id="btnNewPalette">🎨 Generate New Palette Mode</button>
+  </div>
+
+  <!-- Legacy State Layers -->
+  <div class="card">
+    <div class="card-title">Create &amp; Update Legacy State Layers</div>
+    <p style="font-size:12px;color:var(--onsv);margin-bottom:10px;line-height:1.6">
+      Creates Legacy-Light/Dark modes, writes brand hex into <code>sys/color/*</code>, and bakes
+      RGBA into every <code>sys/state/*</code> for those modes.<br>
+      <span style="font-size:11px;opacity:.7">M3-Light and M3-Dark are never touched.</span>
+    </p>
+    <div id="legacyProgressWrap" style="display:none;margin-bottom:8px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px">
+        <span id="legacyMsg" style="font-size:11px;color:var(--onsv);flex:1;margin-right:8px"></span>
+        <span id="legacyPct" style="font-size:11px;color:var(--pr);font-weight:600;min-width:32px;text-align:right">0%</span>
+      </div>
+      <div style="height:3px;background:var(--sf2);border-radius:3px;overflow:hidden">
+        <div id="legacyProgressFill" style="height:100%;background:var(--pr);border-radius:3px;width:0%;transition:width 0.3s ease"></div>
+      </div>
+    </div>
+    <div id="legacyResult" style="display:none;margin-bottom:8px;font-size:11px;padding:7px 9px;background:var(--sf2);border-radius:8px;border:1px solid var(--out);line-height:1.8"></div>
+    <button class="btn btn-secondary" id="btnLegacySetup">🎨 Create &amp; Update Legacy Modes</button>
+  </div>
+
+</div>
+
+<!-- ══ DART EXPORT ════════════════════════════════════════════════════════════ -->
+<div class="panel" id="tab-export">
+  <div class="card">
+    <div class="card-title">Export Flutter ThemeData</div>
+    <p style="font-size:12px;color:var(--onsv);line-height:1.6;margin-bottom:10px">
+      Generates a complete <code style="color:var(--pr);font-family:monospace">theme.dart</code> file with <code style="color:var(--pr);font-family:monospace">ColorScheme</code>, <code style="color:var(--pr);font-family:monospace">TextTheme</code>, shape constants, and <code style="color:var(--pr);font-family:monospace">ThemeData</code> using your current seed colors.
+    </p>
+    <button class="btn btn-tonal" id="btnExportDart">📦 Generate theme.dart</button>
+  </div>
+
+  <div id="dartOutput">
+    <div class="dart-toolbar">
+      <button id="btnCopyDart">Copy</button>
+      <button id="btnDownloadDart">↓ Download theme.dart</button>
+    </div>
+    <pre id="dartCode"></pre>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── sRGB / XYZ utilities ─────────────────────────────────────────────────────
+function lin(c){return c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4)}
+function dlin(c){return c<=0.0031308?c*12.92:1.055*Math.pow(c,1/2.4)-0.055}
+function hRgb(h){const n=parseInt(h.replace('#',''),16);return[(n>>16)&255,(n>>8)&255,n&255]}
+function toHex(r,g,b){return'#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('')}
+function rgbToXyz100(r,g,b){const rl=lin(r/255),gl=lin(g/255),bl=lin(b/255);return[100*(0.4124564*rl+0.3575761*gl+0.1804375*bl),100*(0.2126729*rl+0.7151522*gl+0.0721750*bl),100*(0.0193339*rl+0.1191920*gl+0.9503041*bl)];}
+function xyzToRgb255(x,y,z){const x_=x/100,y_=y/100,z_=z/100;return[dlin(Math.max(0,Math.min(1,3.2404542*x_-1.5371385*y_-0.4985314*z_)))*255,dlin(Math.max(0,Math.min(1,-0.9692660*x_+1.8760108*y_+0.0415560*z_)))*255,dlin(Math.max(0,Math.min(1,0.0556434*x_-0.2040259*y_+1.0572252*z_)))*255];}
+function xyzInSrgb(x,y,z){const x_=x/100,y_=y/100,z_=z/100;const r=3.2404542*x_-1.5371385*y_-0.4985314*z_,g=-0.9692660*x_+1.8760108*y_+0.0415560*z_,b=0.0556434*x_-0.2040259*y_+1.0572252*z_;return r>=-1e-4&&r<=1+1e-4&&g>=-1e-4&&g<=1+1e-4&&b>=-1e-4&&b<=1+1e-4;}
+function lstarToY(l){const fy=(l+16)/116;return fy>(6/29)?fy*fy*fy*100:(fy-16/116)/(841/108)*100}
+
+// HCT color space - exact replica of material-color-utilities (Apache 2.0)
+// Verified: matches MCU TonalPalette output for all M3 and brand seed colors.
+// Key params: backgroundLstar=50, surround=2, La=(200/pi)*Y50/100, z=1.48+sqrt(n)
+const HVC=(function(){
+  const XW=95.047,YW=100,ZW=108.883;
+  const bgY=(function(){const fy=66/116;return fy*fy*fy*100;})();
+  const La=(200/Math.PI)*bgY/100;
+  const f=1.0,c=0.69,nc=1.0;
+  const cat16=(x,y,z)=>[0.401288*x+0.650173*y-0.051461*z,-0.250268*x+1.204414*y+0.045854*z,-0.002079*x+0.048952*y+0.953127*z];
+  const icat16=(L,M,S)=>[1.8620678550390023*L-1.0112546305110739*M+0.14918677544507186*S,0.38752654323613717*L+0.6214474419314753*M-0.008973985167612567*S,-0.015841498849333856*L-0.03412293802851557*M+1.0499644368778496*S];
+  const[Lw,Mw,Sw]=cat16(XW,YW,ZW);
+  const D=Math.min(1,Math.max(0,f*(1-(1/3.6)*Math.exp((-La-42)/92))));
+  const rgbD=[D*YW/Lw+(1-D),D*YW/Mw+(1-D),D*YW/Sw+(1-D)];
+  const k=1/(5*La+1),k4=k*k*k*k;
+  const fl=k4*La+0.1*(1-k4)*(1-k4)*Math.cbrt(5*La);
+  const n=bgY/YW;
+  const z=1.48+Math.sqrt(n); // KEY: sqrt(n) not sqrt(50*n)
+  const nbb=0.725/Math.pow(n,0.2),ncb=nbb;
+  const cmp=v=>{const av=Math.abs(v)*fl/100,p=Math.pow(av,0.42);return Math.sign(v)*400*p/(p+27.13)};
+  const[rW,gW,bW]=[Lw*rgbD[0],Mw*rgbD[1],Sw*rgbD[2]];
+  const Aw=((40*cmp(rW)+20*cmp(gW)+cmp(bW))/20)*nbb;
+  return{cat16,icat16,rgbD,fl,n,z,c,nc,ncb,nbb,Aw,cmp};
+})();
+
+function xyzToCam16(x,y,z){
+  const[L,M,S]=HVC.cat16(x,y,z);
+  const rD=L*HVC.rgbD[0],gD=M*HVC.rgbD[1],bD=S*HVC.rgbD[2];
+  const rAF=Math.pow(HVC.fl*Math.abs(rD)/100,0.42),gAF=Math.pow(HVC.fl*Math.abs(gD)/100,0.42),bAF=Math.pow(HVC.fl*Math.abs(bD)/100,0.42);
+  const rA=Math.sign(rD)*400*rAF/(rAF+27.13),gA=Math.sign(gD)*400*gAF/(gAF+27.13),bA=Math.sign(bD)*400*bAF/(bAF+27.13);
+  const a=(11*rA-12*gA+bA)/11,b=(rA+gA-2*bA)/9,u=(20*rA+20*gA+21*bA)/20,p2=(40*rA+20*gA+bA)/20;
+  let hue=Math.atan2(b,a)*180/Math.PI;if(hue<0)hue+=360;
+  const J=100*Math.pow(p2*HVC.nbb/HVC.Aw,HVC.c*HVC.z);
+  const hp=hue<20.14?hue+360:hue,eH=0.25*(Math.cos(hp*Math.PI/180+2)+3.8);
+  const t=50000/13*eH*HVC.nc*HVC.ncb*Math.sqrt(a*a+b*b)/(u+0.305);
+  const chroma=Math.pow(t,0.9)*Math.pow(1.64-Math.pow(0.29,HVC.n),0.73)*Math.sqrt(J/100);
+  return{hue,chroma};
+}
+
+function cam16ToXyz(J,hue,chroma){
+  if(J<=0)return[0,0,0];
+  const alpha=chroma===0?0:chroma/Math.sqrt(J/100);
+  const t=Math.pow(alpha/Math.pow(1.64-Math.pow(0.29,HVC.n),0.73),1/0.9);
+  const hRad=hue*Math.PI/180,eH=0.25*(Math.cos(hRad+2)+3.8);
+  const ac=HVC.Aw*Math.pow(J/100,1/(HVC.c*HVC.z));
+  const p1=eH*(50000/13)*HVC.nc*HVC.ncb,p2=ac/HVC.nbb;
+  const hS=Math.sin(hRad),hC=Math.cos(hRad);
+  const gm=23*(p2+0.305)*t/(23*p1+11*t*hC+108*t*hS);
+  const a=gm*hC,b2=gm*hS;
+  const rA=(460*p2+451*a+288*b2)/1403,gA=(460*p2-891*a-261*b2)/1403,bA=(460*p2-220*a-6300*b2)/1403;
+  const uc=v=>{const d=Math.max(0,27.13*Math.abs(v)/(400-Math.abs(v)));return Math.sign(v)*100/HVC.fl*Math.pow(d,1/0.42)};
+  return HVC.icat16(uc(rA)/HVC.rgbD[0],uc(gA)/HVC.rgbD[1],uc(bA)/HVC.rgbD[2]);
+}
+
+function findXyzForTone(hue,chroma,targetY){
+  let J=100*Math.pow(Math.max(0,targetY)/100,HVC.c*HVC.z/2);
+  J=Math.max(0.001,Math.min(99.999,J));
+  for(let i=0;i<15;i++){
+    const xyz=cam16ToXyz(J,hue,chroma),err=xyz[1]-targetY;
+    if(Math.abs(err)<1e-4)break;
+    const dydJ=(cam16ToXyz(J+1e-3,hue,chroma)[1]-xyz[1])/1e-3;
+    if(Math.abs(dydJ)<1e-8)break;
+    J=Math.max(0.001,Math.min(99.999,J-err/dydJ));
+  }
+  return cam16ToXyz(J,hue,chroma);
+}
+
+function genPalette(hex){
+  if(!hex||hex.length<7)return{};
+  const[r,g,b]=hRgb(hex);
+  const{hue,chroma}=xyzToCam16(...rgbToXyz100(r,g,b));
+  // Full tone set: standard M3 tones + intermediate tones used in Ref Tokens
+  const tones=[0,5,10,15,20,25,30,35,40,50,60,70,80,87,90,92,95,99,100];
+  const out={};
+  for(const tone of tones){
+    if(tone===0){out[0]='#000000';continue;}
+    if(tone===100){out[100]='#ffffff';continue;}
+    const targetY=lstarToY(tone);
+    let lo=0,hi=Math.min(chroma,200),bestC=0;
+    for(let i=0;i<30;i++){
+      const mid=(lo+hi)/2;
+      if(xyzInSrgb(...findXyzForTone(hue,mid,targetY))){lo=mid;bestC=mid;}else hi=mid;
+    }
+    out[tone]=toHex(...xyzToRgb255(...findXyzForTone(hue,bestC,targetY)));
+  }
+  return out;
+}
+// Derive a "dark" surface color for dark mode preview
+function darkSurface(hex){return genPalette(hex)[10]||'#1c1b1f'}
+
+// Returns the actual HCT tone (L*) of a seed hex so we can preserve it in the palette
+function getSeedTone(hex) {
+  try {
+    const [r,g,b] = hRgb(hex);
+    const [,y] = rgbToXyz100(r,g,b);
+    const tone = Math.round(y > 0.008856*100 ? 116*Math.cbrt(y/100)-16 : 903.3*y/100);
+    return { tone: Math.max(0,Math.min(100,tone)), hex };
+  } catch(_) { return null; }
+}
+
+// ── Dark role derivation ──────────────────────────────────────────────────────
+const DARK_ROLES = {
+  primary:40,secondary:40,tertiary:40,neutral:10
+};
+// Returns hex for dark mode role at given tone
+function darkTone(pal,tone){return pal[tone]||pal[Object.keys(pal).sort((a,b)=>Math.abs(a-tone)-Math.abs(b-tone))[0]]}
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let customColors=[];
+let previewMode='light';
+let lastPalettes={};
+
+// ── Tabs ──────────────────────────────────────────────────────────────────────
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('tab-'+t.dataset.tab).classList.add('active');
+  });
+});
+
+// ── Seed pickers ──────────────────────────────────────────────────────────────
+['primary','secondary','tertiary','neutral'].forEach(role=>{
+  const pc=document.getElementById('c-'+role);
+  const ph=document.getElementById('h-'+role);
+  pc.addEventListener('input',()=>{ph.value=pc.value;updatePreview()});
+  ph.addEventListener('input',()=>{if(/^#[0-9a-f]{6}$/i.test(ph.value)){pc.value=ph.value;updatePreview()}});
+});
+
+// ── Semantic roles ───────────────────────────────────────────────────────────
+const SEMANTIC_DEFAULTS = {
+  success:  '#11AF4B',
+  warning:  '#FF7300',
+  error:    '#B3261E',
+  positive: '#11AF4B',  // alias of success
+  negative: '#B3261E',  // alias of error (= error)
+};
+const SEMANTIC_ALIASES = { positive: 'success', negative: 'error' };
+
+// Wire success/warning/error pickers (positive/negative are disabled aliases)
+['success','warning','error'].forEach(role => {
+  const pc = document.getElementById('c-'+role+(role==='error'?'-sem':''));
+  const ph = document.getElementById('h-'+role+(role==='error'?'-sem':''));
+  if (!pc || !ph) return;
+  pc.addEventListener('input', () => { ph.value = pc.value; updatePreview(); });
+  ph.addEventListener('input', () => {
+    if (/^#[0-9a-f]{6}$/i.test(ph.value)) { pc.value = ph.value; updatePreview(); }
+  });
+});
+
+// Remove button handler
+document.getElementById('semanticRoles').addEventListener('click', e => {
+  const btn = e.target.closest('.sem-remove');
+  if (!btn) return;
+  const role = btn.dataset.role;
+  const row = document.querySelector(`.sem-row[data-role="${role}"]`);
+  if (row) {
+    row.style.display = 'none';
+    // Add restore chip
+    const wrap = document.getElementById('semanticToggleWrap');
+    if (!wrap.querySelector(`[data-restore="${role}"]`)) {
+      const chip = document.createElement('span');
+      chip.style.cssText = 'font-size:10px;cursor:pointer;background:var(--sf2);border:1px solid var(--out);border-radius:12px;padding:2px 8px;color:var(--onsv)';
+      chip.dataset.restore = role;
+      chip.textContent = '+ ' + role;
+      chip.addEventListener('click', () => { row.style.display = ''; chip.remove(); updatePreview(); });
+      wrap.appendChild(chip);
+    }
+    updatePreview();
+  }
+});
+
+function getSemanticHex(role) {
+  const row = document.querySelector(`.sem-row[data-role="${role}"]`);
+  if (!row || row.style.display === 'none') return null; // excluded
+  const suffix = role === 'error' ? '-sem' : '';
+  const el = document.getElementById('h-' + role + suffix);
+  if (!el || el.disabled) return SEMANTIC_DEFAULTS[role]; // alias — use default
+  return el.value;
+}
+
+// ── Custom colors ─────────────────────────────────────────────────────────────
+function renderCustomColors(){
+  const list=document.getElementById('customColorList');
+  list.innerHTML='';
+  customColors.forEach((cc,i)=>{
+    const div=document.createElement('div');
+    div.className='custom-item';
+    div.innerHTML=`<input type="color" value="${cc.hex}" data-i="${i}">
+      <input class="cn" type="text" placeholder="Role name (e.g. brand)" value="${cc.name}" data-i="${i}">
+      <input type="text" value="${cc.hex}" maxlength="7" style="width:74px;font-family:monospace" class="hexin" data-i="${i}">
+      <button class="rm" data-i="${i}">✕</button>`;
+    list.appendChild(div);
+    div.querySelector('input[type=color]').addEventListener('input',e=>{customColors[i].hex=e.target.value;div.querySelector('.hexin').value=e.target.value});
+    div.querySelector('.hexin').addEventListener('input',e=>{if(/^#[0-9a-f]{6}$/i.test(e.target.value)){customColors[i].hex=e.target.value;div.querySelector('input[type=color]').value=e.target.value}});
+    div.querySelector('.cn').addEventListener('input',e=>{customColors[i].name=e.target.value});
+    div.querySelector('.rm').addEventListener('click',e=>{customColors.splice(+e.target.dataset.i,1);renderCustomColors()});
+  });
+}
+document.getElementById('addCustomBtn').addEventListener('click',()=>{
+  customColors.push({name:'',hex:'#6750A4'});renderCustomColors();
+});
+
+// ── Chip toggle ───────────────────────────────────────────────────────────────
+document.querySelectorAll('.chip input').forEach(cb=>{
+  cb.addEventListener('change',()=>cb.closest('.chip').classList.toggle('checked',cb.checked));
+});
+
+// ── Palette mode toggle ───────────────────────────────────────────────────────
+document.querySelectorAll('.pal-mode-btn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.pal-mode-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    previewMode=b.dataset.mode;
+    updatePreview();
+  });
+});
+
+// ── Palette preview ───────────────────────────────────────────────────────────
+function updatePreview(){
+  const semRoles = ['success','warning','error','positive','negative']
+    .filter(r => {
+      const row = document.querySelector(`.sem-row[data-role="${r}"]`);
+      return row && row.style.display !== 'none' && !SEMANTIC_ALIASES[r];
+    });
+  const roles=['primary','secondary','tertiary','neutral',...semRoles];
+  const pp=document.getElementById('palettePreview');
+  const rows=document.getElementById('paletteRows');
+  rows.innerHTML='';
+
+  let valid=false;
+  const allRoles=[...roles.map(r=>{
+    const suffix = r==='error'?'-sem':'';
+    const el = document.getElementById('h-'+r+suffix);
+    return {role:r, hex: el ? el.value : SEMANTIC_DEFAULTS[r]};
+  }),
+                  ...customColors.map(cc=>({role:cc.name||'custom',hex:cc.hex}))];
+
+  allRoles.forEach(({role,hex})=>{
+    if(!/^#[0-9a-f]{6}$/i.test(hex))return;
+    valid=true;
+    const pal=genPalette(hex);
+    lastPalettes[role]=pal;
+
+    const div=document.createElement('div');div.className='pal-row';
+    div.innerHTML=`<div class="pal-label">${role.charAt(0).toUpperCase()+role.slice(1)}</div>`;
+
+    function makeSwatches(tones,bg){
+      const sw=document.createElement('div');sw.className='pal-swatches';
+      if(bg)sw.style.background=bg;
+      tones.forEach(tone=>{
+        const s=document.createElement('div');s.className='swatch';
+        s.style.background=pal[tone]||'#888';s.dataset.tone=tone;s.title=`${tone}: ${pal[tone]}`;
+        sw.appendChild(s);
+      });
+      return sw;
+    }
+
+    const tones=Object.keys(pal).map(Number).sort((a,b)=>a-b);
+    if(previewMode==='light'){
+      div.appendChild(makeSwatches(tones));
+    } else if(previewMode==='dark'){
+      const dDiv=document.createElement('div');dDiv.style.cssText='background:#1c1b1f;padding:4px;border-radius:6px';
+      dDiv.appendChild(makeSwatches(tones.slice().reverse()));
+      div.appendChild(dDiv);
+    } else {
+      // Both: light on top, dark reversed below
+      div.appendChild(makeSwatches(tones));
+      const dLabel=document.createElement('div');dLabel.style.cssText='font-size:10px;color:var(--onsv);margin:3px 0 2px';dLabel.textContent='↑ light  ↓ dark';div.appendChild(dLabel);
+      const dDiv=document.createElement('div');dDiv.style.cssText='background:#1c1b1f;padding:2px;border-radius:6px';
+      dDiv.appendChild(makeSwatches(tones.slice().reverse()));
+      div.appendChild(dDiv);
+    }
+    rows.appendChild(div);
+  });
+  pp.style.display=valid?'block':'none';
+}
+updatePreview();
+
+// ── Generate ──────────────────────────────────────────────────────────────────
+document.getElementById('btnGenerate').addEventListener('click',()=>{
+  const cats=[...document.querySelectorAll('#catGrid input:checked')].map(cb=>cb.value);
+  parent.postMessage({pluginMessage:{
+    type:'generate',
+    primary:  document.getElementById('h-primary').value,
+    secondary:document.getElementById('h-secondary').value,
+    tertiary: document.getElementById('h-tertiary').value,
+    neutral:  document.getElementById('h-neutral').value,
+    success:  getSemanticHex('success'),
+    warning:  getSemanticHex('warning'),
+    errorCustom: getSemanticHex('error'),
+    categories:cats,
+    customColors:customColors.filter(cc=>cc.name&&cc.hex)
+  }},'*');
+  document.getElementById('progressBar').style.display='block';
+  document.getElementById('btnGenerate').disabled=true;
+});
+
+// ── Migrate M3 Variables ──────────────────────────────────────────────────────
+document.getElementById('btnMigrateSchemes').addEventListener('click', () => {
+  const btn = document.getElementById('btnMigrateSchemes');
+  btn.disabled = true;
+  btn.textContent = '⏳ Migrating…';
+  document.getElementById('migrateResult').style.display = 'none';
+  document.getElementById('migrateProgressWrap').style.display = 'block';
+  setMigrateProgress('Starting migration…', 5);
+  parent.postMessage({pluginMessage:{type:'migrateSchemes'}},'*');
+
+  document.getElementById('btnConsolidate').onclick = function() {
+    const btn = document.getElementById('btnConsolidate');
+    btn.disabled = true;
+    btn.textContent = '⏳ Consolidating…';
+    document.getElementById('consolidateProgressWrap').style.display = 'block';
+    document.getElementById('consolidateResult').style.display = 'none';
+    parent.postMessage({pluginMessage:{type:'consolidateKitCollections'}},'*');
+  };
+});
+
+function setMigrateProgress(text, pct) {
+  if (text) document.getElementById('migrateStatusMsg').textContent = text;
+  if (pct !== undefined) {
+    const p = Math.min(100, Math.max(0, pct));
+    document.getElementById('migrateProgressFill').style.width = p + '%';
+    document.getElementById('migratePct').textContent = p + '%';
+  }
+}
+
+// ── Link M3 Styles ─────────────────────────────────────────────────────────────
+document.getElementById('btnLinkRef').addEventListener('click', () => {
+  const el = document.getElementById('btnLinkRef');
+  el.disabled = true;
+  el.textContent = '⏳ Linking…';
+  document.getElementById('linkRefResult').style.display = 'none';
+  document.getElementById('linkProgressWrap').style.display = 'block';
+  showLinkProgress('Checking M3 Color collection…', 5);
+  parent.postMessage({pluginMessage:{
+    type:'linkRef',
+    primary:  document.getElementById('h-primary').value,
+    secondary:document.getElementById('h-secondary').value,
+    tertiary: document.getElementById('h-tertiary').value,
+    neutral:  document.getElementById('h-neutral').value,
+    success:  getSemanticHex('success'),
+    warning:  getSemanticHex('warning'),
+    errorCustom: getSemanticHex('error'),
+    customColors:customColors.filter(cc=>cc.name&&cc.hex)
+  }},'*');
+});
+
+function showLinkProgress(text, pct) {
+  document.getElementById('linkProgressWrap').style.display='block';
+  if(text) document.getElementById('linkStatusMsg').textContent=text;
+  if(pct!=null){
+    document.getElementById('linkProgressFill').style.width=pct+'%';
+    document.getElementById('linkPct').textContent=pct+'%';
+  }
+}
+function hideLinkProgress() {
+  document.getElementById('linkProgressWrap').style.display='none';
+}
+
+function copyToClipboard(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch (_) { return false; }
+}
+
+let lastConflicts = [];
+let lastUnmatched = [];
+
+
+
+
+// ── Bind ───────────────────────────────────────────────────────────────────────
+let bindPages = []; // {pageId, pageName, compCount, prefixes}
+
+// Step 1 — Generate Component Tokens
+document.getElementById('btnGenCompTokens').addEventListener('click', () => {
+  const btn = document.getElementById('btnGenCompTokens');
+  btn.disabled = true;
+  btn.textContent = '⏳ Generating…';
+  document.getElementById('compTokensProgressWrap').style.display = 'block';
+  document.getElementById('compTokensResult').style.display = 'none';
+  setCompTokensProgress('Creating component tokens…', 5);
+  parent.postMessage({pluginMessage:{type:'generateCompTokens'}},'*');
+});
+
+function setCompTokensProgress(text, pct) {
+  if (text) document.getElementById('compTokensStatusMsg').textContent = text;
+  if (pct !== undefined) {
+    document.getElementById('compTokensProgressFill').style.width = Math.min(100,pct) + '%';
+    document.getElementById('compTokensPct').textContent = Math.min(100,pct) + '%';
+  }
+}
+
+document.getElementById('btnBindScan').addEventListener('click', () => {
+  parent.postMessage({pluginMessage:{type:'scanForBind'}},'*');
+  document.getElementById('btnBindScan').textContent = '⏳ Scanning…';
+  document.getElementById('btnBindScan').disabled = true;
+});
+
+document.getElementById('btnBindSelectAll').addEventListener('click', e => {
+  e.preventDefault();
+  document.querySelectorAll('.bind-page-check').forEach(cb => cb.checked = true);
+});
+document.getElementById('btnBindSelectNone').addEventListener('click', e => {
+  e.preventDefault();
+  document.querySelectorAll('.bind-page-check').forEach(cb => cb.checked = false);
+});
+
+function getSelectedPageIds() {
+  return [...document.querySelectorAll('.bind-page-check:checked')].map(cb => cb.value);
+}
+
+function showBindProgress(text) {
+  document.getElementById('bindProgressWrap').style.display = 'block';
+  document.getElementById('bindStatusMsg').textContent = text;
+  document.getElementById('bindProgressFill').style.width = '0%';
+  document.getElementById('bindPct').textContent = '0%';
+}
+function setBindProgress(text, pct) {
+  if (text) document.getElementById('bindStatusMsg').textContent = text;
+  if (pct !== undefined) {
+    const p = Math.min(100, Math.max(0, pct));
+    document.getElementById('bindProgressFill').style.width = p + '%';
+    document.getElementById('bindPct').textContent = p + '%';
+  }
+}
+function hideBindProgress() {
+  document.getElementById('bindProgressWrap').style.display = 'none';
+}
+
+
+document.getElementById('btnBindDryRun').addEventListener('click', () => {
+  const ids = getSelectedPageIds();
+  if (!ids.length) { showToast('Select at least one page'); return; }
+  parent.postMessage({pluginMessage:{type:'bindComponents', pageIds:ids, dryRun:true}},'*');
+  document.getElementById('btnBindDryRun').disabled = true;
+  document.getElementById('btnBindRun').disabled = true;
+  showBindProgress('Running dry run…');
+});
+
+document.getElementById('btnBindRun').addEventListener('click', () => {
+  const ids = getSelectedPageIds();
+  if (!ids.length) { showToast('Select at least one page'); return; }
+  if (!confirm('This will rebind master component fills to comp/* variables. Continue?')) return;
+  parent.postMessage({pluginMessage:{type:'bindComponents', pageIds:ids, dryRun:false}},'*');
+  document.getElementById('btnBindDryRun').disabled = true;
+  document.getElementById('btnBindRun').disabled = true;
+  showBindProgress('Binding components…');
+});
+
+document.getElementById('btnStopBind').addEventListener('click', () => {
+  parent.postMessage({pluginMessage:{type:'cancelMigration'}},'*');
+});
+
+// ── Scan ──────────────────────────────────────────────────────────────────────
+document.getElementById('btnScan').addEventListener('click',()=>{
+  parent.postMessage({pluginMessage:{type:'scan'}},'*');
+});
+
+// ── Dart export ───────────────────────────────────────────────────────────────
+document.getElementById('btnExportDart').addEventListener('click',()=>{
+  parent.postMessage({pluginMessage:{
+    type:'exportDart',
+    primary:  document.getElementById('h-primary').value,
+    secondary:document.getElementById('h-secondary').value,
+    tertiary: document.getElementById('h-tertiary').value,
+    neutral:  document.getElementById('h-neutral').value
+  }},'*');
+});
+document.getElementById('btnCopyDart').addEventListener('click',()=>{
+  const code=document.getElementById('dartCode').textContent;
+  navigator.clipboard.writeText(code).then(()=>showToast('✅ Copied to clipboard!'));
+});
+document.getElementById('btnDownloadDart').addEventListener('click',()=>{
+  const code=document.getElementById('dartCode').textContent;
+  const blob=new Blob([code],{type:'text/plain'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='theme.dart';a.click();
+});
+
+// ── Messages ──────────────────────────────────────────────────────────────────
+window.addEventListener("message", event=>{
+  const msg=event.data.pluginMessage;
+  if(!msg)return;
+
+  if(msg.type==='linkProgress'){
+    showLinkProgress(msg.text, msg.pct);
+  }
+  if(msg.type==='migrateProgress'){
+    setMigrateProgress(msg.text, msg.pct);
+  }
+  if(msg.type==='consolidateProgress'){
+    const wrap = document.getElementById('consolidateProgressWrap');
+    if(wrap) wrap.style.display = 'block';
+    const sm = document.getElementById('consolidateStatusMsg');
+    if(sm) sm.textContent = msg.text || '';
+    const pct = document.getElementById('consolidatePct');
+    if(pct) pct.textContent = (msg.pct||0) + '%';
+    const fill = document.getElementById('consolidateProgressFill');
+    if(fill) fill.style.width = Math.min(100, msg.pct||0) + '%';
+  }
+  if(msg.type==='consolidateDone'){
+    const btn = document.getElementById('btnConsolidate');
+    if(btn){ btn.disabled = false; btn.textContent = '🗂 Consolidate → M3 Kit'; }
+    const wrap = document.getElementById('consolidateProgressWrap');
+    if(wrap) wrap.style.display = 'none';
+    const res = document.getElementById('consolidateResult');
+    if(res){
+      if(msg.error){
+        res.innerHTML = '<span style="color:var(--err)">❌ ' + msg.error + '</span>';
+        showToast('❌ ' + msg.error);
+      } else {
+        const delList = Array.isArray(msg.deleted) ? msg.deleted.join(', ') : '';
+        res.innerHTML =
+          '<div style="color:var(--ok)">✅ ' + msg.moved + ' variables moved to M3 Kit</div>' +
+          '<div style="color:var(--ok)">✅ ' + msg.realiased + ' aliases updated</div>' +
+          (delList ? '<div style="color:#888">🗑 Deleted: ' + delList + '</div>' : '');
+        showToast('✅ Consolidated — ' + msg.moved + ' vars in M3 Kit');
+      }
+      res.style.display = 'block';
+    }
+  }
+  if(msg.type==='migrateDone'){
+    const btn = document.getElementById('btnMigrateSchemes');
+    btn.disabled = false;
+    btn.textContent = '🔄 Migrate Old M3 Variables → New';
+    document.getElementById('migrateProgressWrap').style.display = 'none';
+    const res = document.getElementById('migrateResult');
+    if (msg.error) {
+      res.innerHTML = `<span style="color:var(--err)">❌ ${msg.error}</span>`;
+      showToast('❌ ' + msg.error);
+    } else {
+      res.innerHTML =
+        `<div style="color:var(--ok)">✅ ${msg.realiased} variables re-aliased to sys/color/*</div>` +
+        `<div style="color:var(--ok)">✅ ${msg.rebound} node fills rebound to sys/color/*</div>` +
+        (msg.deleted
+          ? `<div style="color:#888">🗑 Old M3 Schemes collection deleted</div>`
+          : `<div style="color:var(--warn)">⚠ Old M3 collection could not be deleted (may still have references)</div>`);
+      showToast(`✅ Migration done — ${msg.realiased} vars + ${msg.rebound} nodes updated`);
+    }
+    res.style.display = 'block';
+  }
+  if(msg.type==='progress'){
+    document.getElementById('statusMsg').textContent=msg.text;
+    setBindProgress(msg.text, msg.pct);
+  }
+  if(msg.type==='done'){
+    document.getElementById('progressBar').style.display='none';
+    document.getElementById('btnGenerate').disabled=false;
+    if(msg.warning){
+      document.getElementById('statusMsg').textContent='⚠ '+msg.warning;
+      showToast('⚠ '+msg.warning);
+    } else {
+      document.getElementById('statusMsg').textContent=`✅ ${msg.count} variables created.`;
+      showToast(`✅ ${msg.count} tokens generated!`);
+    }
+  }
+  if(msg.type==='linkRefDone'){
+    const el=document.getElementById('btnLinkRef');
+    el.disabled=false;
+    el.textContent='🔗 Link M3 Styles → Variables';
+    document.getElementById('linkProgressWrap').style.display='none';
+    const res=document.getElementById('linkRefResult');
+
+    if(msg.error){
+      res.innerHTML=`<div style="color:var(--err)">❌ ${msg.error}</div>`;
+      showToast('❌ '+msg.error);
+      res.style.display='block';
+      return;
+    }
+
+    const total=(msg.rebound||0);
+    const boundStyle=msg.boundStyle||0;
+    const boundHex=msg.boundHex||0;
+    const unmatched=msg.unmatched||0;
+    let html='';
+    if(total>0){
+      html+=`<div style="color:var(--ok)">✅ ${total} fills linked to variables</div>`;
+      if(boundStyle>0) html+=`<div style="color:var(--ok);padding-left:10px">↳ ${boundStyle} from M3 paint styles → sys/color/*</div>`;
+      if(boundHex>0)   html+=`<div style="color:var(--ok);padding-left:10px">↳ ${boundHex} from raw hex → ref/palette/*</div>`;
+    } else {
+      html+=`<div style="color:var(--warn)">⚠ 0 fills linked — no matching styles or colours found.<br>`+
+        `<span style="font-size:10px">Run Generate first, then try again.</span></div>`;
+    }
+    if(msg.stylesDeleted>0) html+=`<div style="color:#888">🗑 ${msg.stylesDeleted} M3 paint styles deleted</div>`;
+    if(unmatched>0) html+=`<div style="color:var(--onsv)">ℹ ${unmatched} raw fills had no exact ref colour match (kept as-is)</div>`;
+    res.innerHTML=html;
+    res.style.display='block';
+    showToast(total>0?`✅ ${total} fills linked`:'⚠ 0 fills linked — check Generate ran first');
+  }
+
+  if(msg.type==='compTokensProgress'){
+    setCompTokensProgress(msg.text, msg.pct);
+  }
+  if(msg.type==='compTokensDone'){
+    const btn = document.getElementById('btnGenCompTokens');
+    btn.disabled = false;
+    btn.textContent = '📦 Generate Component Tokens';
+    document.getElementById('compTokensProgressWrap').style.display = 'none';
+    const res = document.getElementById('compTokensResult');
+    if (msg.error) {
+      res.innerHTML = '<span style="color:var(--err)">❌ ' + msg.error + '</span>';
+      res.style.display = 'block';
+      showToast('❌ ' + msg.error);
+    } else {
+      res.innerHTML = '<span style="color:var(--ok)">✅ ' + msg.count + ' component tokens created — now use Step 2 to link them to components.</span>';
+      res.style.display = 'block';
+      // Highlight step 2 badge
+      const badge = document.getElementById('step2Badge');
+      if (badge) { badge.style.background = 'var(--pr)'; badge.style.color = 'var(--on-pr)'; }
+      showToast('✅ ' + msg.count + ' component tokens ready');
+    }
+  }
+  if(msg.type==='warn'){
+    showToast('⚠ '+msg.text);
+  }
+  if(msg.type==='migrationCancelled'){
+    // Also handles bind cancel
+    ['btnBindDryRun','btnBindRun'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=false;});
+    document.getElementById('btnStopBind').disabled=false;
+    setBindProgress('⏹ Stopped',null);
+    setTimeout(hideBindProgress,2000);
+
+
+
+
+  }
+  if(msg.type==='error'){
+    document.getElementById('progressBar').style.display='none';
+    const bgen=document.getElementById('btnGenerate');if(bgen)bgen.disabled=false;
+    document.getElementById('statusMsg').textContent='❌ '+msg.text;
+    showToast('❌ '+msg.text);
+  }
+
+  if(msg.type==='bindScanResult'){
+    bindPages = msg.pages;
+    document.getElementById('btnBindScan').textContent='🔍 Detect Components';
+    document.getElementById('btnBindScan').disabled=false;
+    const list = document.getElementById('bindPageItems');
+    list.innerHTML='';
+    if(!msg.pages.length){
+      list.innerHTML='<div style="padding:8px;font-size:12px;color:var(--onsv)">No component pages found. Run Generate first.</div>';
+    } else {
+      msg.pages.forEach(p=>{
+        const row=document.createElement('label');
+        row.style.cssText='display:flex;align-items:center;gap:8px;padding:7px 8px;cursor:pointer;border-radius:6px;font-size:12px';
+        row.innerHTML=`<input type="checkbox" class="bind-page-check" value="${p.pageId}" checked style="accent-color:var(--pr)">
+          <span style="flex:1;color:var(--ons)">${p.pageName}</span>
+          <span style="color:var(--onsv);font-size:11px">${p.compCount} components</span>
+          <span style="font-size:10px;color:var(--pr);background:var(--sf2);padding:2px 6px;border-radius:4px">${p.prefixes[0].replace('comp/','')}</span>`;
+        row.querySelector('input').addEventListener('change',e=>{
+          row.style.background=e.target.checked?'var(--sf2)':'';
+        });
+        row.style.background='var(--sf2)';
+        list.appendChild(row);
+      });
+    }
+    document.getElementById('bindPageList').style.display='block';
+    document.getElementById('bindResults').style.display='none';
+    showToast(`Found ${msg.pages.length} component pages`);
+  }
+
+  if(msg.type==='bindDone'){
+    ['btnBindDryRun','btnBindRun'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=false;});
+    document.getElementById('btnStopBind').disabled=false;
+    const r=msg.report;
+    const realiasedCount=r.realiased||0;
+    setBindProgress(
+      msg.dryRun
+        ? `✅ Dry run — ${r.bound.length} bindings would be applied`
+        : `✅ Bound ${r.bound.length} layers` + (realiasedCount ? `, ${realiasedCount} comp tokens re-aliased` : ''),
+      100
+    );
+    setTimeout(hideBindProgress,3000);
+    document.getElementById('bindBoundCount').textContent=r.bound.length;
+    document.getElementById('bindRealiasedCount').textContent=realiasedCount;
+    document.getElementById('bindSkippedCount').textContent=r.skipped.length;
+    document.getElementById('bindErrorCount').textContent=r.errors.length;
+    // Bound list
+    document.getElementById('bindBoundList').innerHTML=
+      r.bound.length
+        ? r.bound.slice(0,200).map(x=>{
+            const isFallback=x.via==='sys-fallback';
+            const arrow=isFallback
+              ? `<span style="color:var(--warn)">→ ${x.to} <span style="font-size:10px;opacity:.7">(sys fallback)</span></span>`
+              : `<span style="color:var(--pr)">→ ${x.to}</span>`;
+            return `<span style="color:var(--onsv)">${x.node} ${arrow}</span>`;
+          }).join('<br>')
+        : '<span style="color:var(--onsv)">None</span>';
+    // Re-aliased list
+    document.getElementById('bindRealiasedList').innerHTML=
+      realiasedCount
+        ? `<span style="color:var(--onsv)">${realiasedCount} comp/* token${realiasedCount!==1?'s were':' was'} updated to match the component\'s actual sys/* binding.</span>`
+        : '<span style="color:var(--onsv)">None — all comp tokens already match.</span>';
+    // Skipped list — grouped by reason
+    if(r.skipped.length){
+      const reasonLabels={
+        'no-prefix':      '🔍 No prefix — component name not recognised',
+        'no-solid-paint': '🎨 No SOLID paint to bind',
+        'annotation-stroke': '📐 Annotation stroke (expected, safe to ignore)',
+        'no-suffix':      '❓ No token suffix inferred',
+        'token-missing':  '⚠ Token missing — run Generate first',
+        'bind-failed':    '❌ Bind failed',
+      };
+      const groups={};
+      r.skipped.forEach(x=>{
+        const k=x.reason||x.style||'other';
+        if(!groups[k]) groups[k]=[];
+        groups[k].push(x);
+      });
+      document.getElementById('bindSkippedList').innerHTML=
+        Object.entries(groups).map(([reason,items])=>{
+          const label=reasonLabels[reason]||reason;
+          const rows=items.slice(0,30).map(x=>
+            `<div style="padding-left:10px;color:var(--onsv)">${x.node}`+
+            (x.detail?` <span style="color:#888;font-style:italic">— ${x.detail}</span>`:'')+
+            `</div>`).join('');
+          return `<div style="margin-bottom:6px"><b style="color:var(--pr)">${label}</b> <span style="color:#888">(${items.length})</span>${rows}</div>`;
+        }).join('');
+    } else {
+      document.getElementById('bindSkippedList').innerHTML='<span>None</span>';
+    }
+    document.getElementById('bindErrorList').innerHTML=
+      r.errors.length ? r.errors.slice(0,50).map(e=>`<span style="color:var(--err)">${e}</span>`).join('<br>') : '<span>None</span>';
+    document.getElementById('bindResults').style.display='block';
+    showToast(msg.dryRun ? `Dry run: ${r.bound.length} would bind` : `✅ ${r.bound.length} bound${realiasedCount ? `, ${realiasedCount} re-aliased` : ''}`);
+  }
+
+  if(msg.type==='scanResult'){
+    const items=msg.items;
+    const card=document.getElementById('scanResultCard');
+    const list=document.getElementById('scanList');
+    document.getElementById('scanCount').textContent=items.length;
+    list.innerHTML='';
+    if(!items.length){
+      list.innerHTML='<p style="color:var(--onsv);font-size:12px;padding:8px 0">No styles or old collections found.</p>';
+    } else {
+      items.forEach(item=>{
+        const row=document.createElement('div');row.className='scan-item';
+        if(item.kind==='color'){
+          row.innerHTML=`<div class="scan-sw" style="background:${item.value}"></div><span class="scan-name">${item.name}</span><span class="scan-val">${item.value}</span><span class="scan-badge">color</span>`;
+        } else if(item.kind==='collection'){
+          row.innerHTML=`<div class="scan-sw" style="background:var(--sf3)">📦</div><span class="scan-name">${item.name}</span><span class="scan-val">${item.value}</span><span class="scan-badge" style="background:#3a2a00;color:var(--warn)">old col</span>`;
+        } else {
+          row.innerHTML=`<div class="scan-sw" style="background:var(--sf3)">T</div><span class="scan-name">${item.name}</span><span class="scan-val">${item.value.substring(0,28)}</span><span class="scan-badge">type</span>`;
+        }
+        list.appendChild(row);
+      });
+    }
+    card.style.display='block';
+  }
+
+  
+
+  if(msg.type==='dartExport'){
+    const out=document.getElementById('dartOutput');
+    const code=document.getElementById('dartCode');
+    code.textContent=msg.code;
+    out.style.display='block';
+    showToast('✅ theme.dart ready!');
+  }
+});
+
+function showToast(m){
+  const t=document.getElementById('toast');
+  t.textContent=m;t.style.display='block';
+  setTimeout(()=>t.style.display='none',3500);
+}
+
+// ── New Palette Mode ──────────────────────────────────────────────────────
+['primary','secondary','tertiary','error','success','warning'].forEach(role => {
+  const pc = document.getElementById('np-' + role);
+  const ph = document.getElementById('nh-' + role);
+  pc.addEventListener('input', () => ph.value = pc.value);
+  ph.addEventListener('input', () => { if (/^#[0-9a-f]{6}$/i.test(ph.value)) pc.value = ph.value; });
+});
+
+document.getElementById('btnNewPalette').addEventListener('click', () => {
+  const btn = document.getElementById('btnNewPalette');
+  btn.disabled = true;
+  btn.textContent = 'Generating...';
+  document.getElementById('newPalProgressWrap').style.display = 'block';
+  document.getElementById('newPalResult').style.display = 'none';
+  document.getElementById('newPalMsg').textContent = 'Computing tonal palettes...';
+  document.getElementById('newPalProgressFill').style.width = '20%';
+
+  const roles = ['primary','secondary','tertiary','error','success','warning'];
+  const tones = [0,5,10,15,20,25,30,35,40,50,60,70,80,87,90,92,95,99,100];
+  const palettes = {};
+  roles.forEach(role => {
+    const hex = document.getElementById('nh-' + role).value;
+    const pal = genPalette(hex);
+    palettes[role] = {};
+    tones.forEach(t => { palettes[role][t] = pal[t] || hex; });
+    // Always pin the user's exact seed color at tone 40
+    palettes[role][40] = hex;
+  });
+
+  document.getElementById('newPalMsg').textContent = 'Writing to Ref Tokens...';
+  document.getElementById('newPalProgressFill').style.width = '50%';
+
+  parent.postMessage({ pluginMessage: { type: 'generateNewPaletteMode', palettes } }, '*');
+});
+
+window.addEventListener('message', event => {
+  const msg = event.data && event.data.pluginMessage;
+  if (!msg) return;
+  if (msg.type === 'newPaletteDone') {
+    const btn = document.getElementById('btnNewPalette');
+    btn.disabled = false;
+    btn.textContent = 'Generate New Palette Mode';
+    document.getElementById('newPalProgressWrap').style.display = 'none';
+    const res = document.getElementById('newPalResult');
+    res.style.display = 'block';
+    if (msg.error) {
+      res.innerHTML = '<span style="color:var(--err)">Error: ' + msg.error + '</span>';
+      showToast('Error: ' + msg.error);
+    } else {
+      res.innerHTML =
+        '<div style="color:var(--ok)">' + msg.written + ' palette values written to "New" mode</div>' +
+        '<div style="color:var(--onsv)">' + msg.roles + ' color roles | ' + msg.tones + ' tones each</div>';
+      showToast(msg.written + ' palette values written to New mode');
+    }
+  }
+});
+
+// ── Link Corner Radius ────────────────────────────────────────────────────
+document.getElementById('btnLinkCornerRadius').addEventListener('click', () => {
+  const btn = document.getElementById('btnLinkCornerRadius');
+  btn.disabled = true;
+  btn.textContent = 'Linking...';
+  document.getElementById('cornerProgressWrap').style.display = 'block';
+  document.getElementById('cornerResult').style.display = 'none';
+  document.getElementById('cornerMsg').textContent = 'Finding sys/shape/corner variables...';
+  document.getElementById('cornerProgressFill').style.width = '10%';
+  parent.postMessage({ pluginMessage: { type: 'linkCornerRadius' } }, '*');
+});
+
+window.addEventListener('message', event => {
+  const msg = event.data && event.data.pluginMessage;
+  if (!msg) return;
+  if (msg.type === 'cornerProgress') {
+    document.getElementById('cornerMsg').textContent = msg.text || '';
+    const pct = Math.min(100, msg.pct || 0);
+    document.getElementById('cornerProgressFill').style.width = pct + '%';
+    document.getElementById('cornerPct').textContent = pct + '%';
+  }
+  if (msg.type === 'cornerDone') {
+    const btn = document.getElementById('btnLinkCornerRadius');
+    btn.disabled = false;
+    btn.textContent = 'Remove Comp Shape & Link to Sys';
+    document.getElementById('cornerProgressWrap').style.display = 'none';
+    const res = document.getElementById('cornerResult');
+    res.style.display = 'block';
+    if (msg.error) {
+      res.innerHTML = '<span style="color:var(--err)">Error: ' + msg.error + '</span>';
+      showToast('Error: ' + msg.error);
+    } else {
+      res.innerHTML =
+        '<div style="color:var(--ok)">' + (msg.bound + msg.upgraded) + ' corner props bound to sys tokens</div>' +
+        (msg.upgraded ? '<div style="color:var(--ok)">' + msg.upgraded + ' upgraded from comp shape tokens</div>' : '') +
+        (msg.bound    ? '<div style="color:var(--onsv)">' + msg.bound + ' raw values matched and bound</div>' : '') +
+        (msg.deleted  ? '<div style="color:var(--ok)">' + msg.deleted + ' comp shape variables deleted</div>' : '') +
+        (msg.skipped  ? '<div style="color:var(--onsv)">' + msg.skipped + ' already bound or skipped</div>' : '') +
+        (msg.unmapped ? '<div style="color:var(--warn)">' + msg.unmapped + ' raw values with no M3 match</div>' : '');
+      showToast('Done -- ' + msg.deleted + ' comp shape vars deleted, ' + (msg.bound + msg.upgraded) + ' layers bound');
+    }
+  }
+});
+
+// ── Link State Opacity ────────────────────────────────────────────────────
+document.getElementById('btnLinkStateOpacity').addEventListener('click', () => {
+  const btn = document.getElementById('btnLinkStateOpacity');
+  btn.disabled = true;
+  btn.textContent = 'Linking...';
+  document.getElementById('stateOpProgressWrap').style.display = 'block';
+  document.getElementById('stateOpResult').style.display = 'none';
+  document.getElementById('stateOpMsg').textContent = 'Scanning components...';
+  document.getElementById('stateOpProgressFill').style.width = '10%';
+  parent.postMessage({ pluginMessage: { type: 'linkStateOpacity' } }, '*');
+});
+
+window.addEventListener('message', event => {
+  const msg = event.data && event.data.pluginMessage;
+  if (!msg) return;
+  if (msg.type === 'stateOpProgress') {
+    document.getElementById('stateOpMsg').textContent = msg.text || '';
+    const pct = Math.min(100, msg.pct || 0);
+    document.getElementById('stateOpProgressFill').style.width = pct + '%';
+    document.getElementById('stateOpPct').textContent = pct + '%';
+  }
+  if (msg.type === 'stateOpDone') {
+    const btn = document.getElementById('btnLinkStateOpacity');
+    btn.disabled = false;
+    btn.textContent = 'Link State Opacity';
+    document.getElementById('stateOpProgressWrap').style.display = 'none';
+    const res = document.getElementById('stateOpResult');
+    res.style.display = 'block';
+    if (msg.error) {
+      res.innerHTML = '<span style="color:var(--err)">Error: ' + msg.error + '</span>';
+      showToast('Error: ' + msg.error);
+    } else {
+      res.innerHTML =
+        '<div style="color:var(--ok)">Bound ' + msg.bound + ' opacity layers</div>' +
+        (msg.skipped ? '<div style="color:var(--onsv)">' + msg.skipped + ' already bound or no match</div>' : '') +
+        (msg.missing ? '<div style="color:var(--warn)">Variables not found: ' + msg.missing + '</div>' : '');
+      showToast('State opacity linked — ' + msg.bound + ' layers bound');
+    }
+  }
+});
+
+// ── Legacy tab handler ────────────────────────────────────────────────────
+document.getElementById('btnLegacySetup').addEventListener('click', () => {
+  const btn = document.getElementById('btnLegacySetup');
+  btn.disabled = true;
+  btn.textContent = 'Working...';
+  document.getElementById('legacyProgressWrap').style.display = 'block';
+  document.getElementById('legacyResult').style.display = 'none';
+  document.getElementById('legacyMsg').textContent = 'Creating/checking modes...';
+  document.getElementById('legacyProgressFill').style.width = '10%';
+  document.getElementById('legacyPct').textContent = '10%';
+  parent.postMessage({ pluginMessage: { type: 'legacySetup' } }, '*');
+});
+
+window.addEventListener('message', event => {
+  const msg = event.data && event.data.pluginMessage;
+  if (!msg) return;
+  if (msg.type === 'legacyProgress') {
+    document.getElementById('legacyMsg').textContent = msg.text || '';
+    document.getElementById('legacyProgressFill').style.width = Math.min(100, msg.pct || 0) + '%';
+    document.getElementById('legacyPct').textContent = Math.min(100, msg.pct || 0) + '%';
+  }
+  if (msg.type === 'legacyDone') {
+    const btn = document.getElementById('btnLegacySetup');
+    btn.disabled = false;
+    btn.textContent = 'Create & Update Legacy Modes';
+    document.getElementById('legacyProgressWrap').style.display = 'none';
+    const res = document.getElementById('legacyResult');
+    res.style.display = 'block';
+    if (msg.error) {
+      res.innerHTML = '<span style="color:var(--err)">Error: ' + msg.error + '</span>';
+      showToast('Error: ' + msg.error);
+    } else {
+      res.innerHTML =
+        (msg.modesCreated ? '<div style="color:var(--ok)">Modes: ' + msg.modesCreated + '</div>' : '') +
+        '<div style="color:var(--ok)">State layers updated: ' + msg.updated + ' values</div>' +
+        (msg.skipped ? '<div style="color:var(--onsv)">' + msg.skipped + ' already correct</div>' : '') +
+        (msg.missing ? '<div style="color:var(--warn)">' + msg.missing + ' sys/color roles not found</div>' : '');
+      showToast('Legacy done — ' + msg.updated + ' state layer values set');
+    }
+  }
+});
+document.getElementById('btnWriteFlutterSyntax').addEventListener('click', () => {
+  const btn = document.getElementById('btnWriteFlutterSyntax');
+  btn.disabled = true;
+  btn.textContent = '⏳ Writing…';
+  document.getElementById('flutterSyntaxProgress').style.display = 'block';
+  document.getElementById('flutterSyntaxResult').style.display = 'none';
+  document.getElementById('flutterSyntaxMsg').textContent = 'Scanning variables…';
+  document.getElementById('flutterSyntaxFill').style.width = '0%';
+  parent.postMessage({ pluginMessage: { type: 'writeFlutterSyntax' } }, '*');
+});
+
+window.addEventListener('message', event => {
+  const msg = event.data && event.data.pluginMessage;
+  if (!msg) return;
+  if (msg.type === 'flutterSyntaxProgress') {
+    document.getElementById('flutterSyntaxMsg').textContent = msg.text || '';
+    document.getElementById('flutterSyntaxFill').style.width = Math.min(100, msg.pct || 0) + '%';
+  }
+  if (msg.type === 'flutterSyntaxDone') {
+    const btn = document.getElementById('btnWriteFlutterSyntax');
+    btn.disabled = false;
+    btn.textContent = '✍ Write Flutter Syntax to All Variables';
+    document.getElementById('flutterSyntaxProgress').style.display = 'none';
+    const res = document.getElementById('flutterSyntaxResult');
+    res.style.display = 'block';
+    if (msg.error) {
+      res.innerHTML = '<span style="color:var(--err)">❌ ' + msg.error + '</span>';
+      showToast('❌ ' + msg.error);
+    } else {
+      res.innerHTML =
+        '<div style="color:var(--ok)">✅ ' + msg.updated + ' variables updated</div>' +
+        '<div style="color:var(--onsv);font-size:11px;margin-top:4px">' + msg.skipped + ' already had correct syntax · ' + msg.total + ' total scanned</div>';
+      showToast('✅ Flutter syntax written — ' + msg.updated + ' variables updated');
+    }
+  }
+});
+
+
+
+document.getElementById('btnValidate').addEventListener('click', () => {
+  parent.postMessage({ pluginMessage: { type: 'executeScript', scriptId: 'validate', code: VALIDATE_SCRIPT } }, '*');
+  document.getElementById('btnValidate').textContent = '⏳ Validating…';
+  document.getElementById('btnValidate').disabled = true;
+});
+
+// We intercept scriptResult for 'validate' before the generic handler
+window.addEventListener('message', event => {
+  const msg = event.data && event.data.pluginMessage;
+  if (!msg || msg.type !== 'scriptResult' || msg.scriptId !== 'validate') return;
+  document.getElementById('btnValidate').textContent = '✦ Validate Tokens';
+  document.getElementById('btnValidate').disabled = false;
+  renderValidation(msg.log, msg.success, msg.error);
+});
+
+function renderValidation(logLines, success, error) {
+  const results = document.getElementById('valResults');
+  const summary = document.getElementById('valSummary');
+  const list    = document.getElementById('valList');
+  results.style.display = 'block';
+  list.innerHTML = '';
+
+  if (!success) {
+    summary.innerHTML = '<span class="val-err">❌ Validation error: ' + error + '</span>';
+    return;
+  }
+
+  let errors = 0, warnings = 0, passes = 0;
+  const rows = (logLines || []).map(line => {
+    let icon, cls;
+    if (line.startsWith('ERR:'))  { icon = '❌'; cls = 'val-err';  errors++;   line = line.slice(4).trim(); }
+    else if (line.startsWith('WARN:')) { icon = '⚠️'; cls = 'val-warn'; warnings++; line = line.slice(5).trim(); }
+    else if (line.startsWith('OK:'))   { icon = '✅'; cls = 'val-ok';   passes++;   line = line.slice(3).trim(); }
+    else return null;
+    const row = document.createElement('div');
+    row.className = 'val-row';
+    row.innerHTML = '<span class="val-icon">' + icon + '</span><span class="val-msg ' + cls + '">' + line.replace(/`([^`]+)`/g, '<span class="val-tok">$1</span>') + '</span>';
+    return row;
+  }).filter(Boolean);
+
+  summary.innerHTML =
+    '<span class="val-ok">✅ ' + passes   + ' passed</span>  ' +
+    '<span class="val-warn">⚠️ ' + warnings + ' warnings</span>  ' +
+    '<span class="val-err">❌ ' + errors   + ' errors</span>';
+
+  rows.forEach(r => list.appendChild(r));
+  if (!rows.length) summary.innerHTML = '<span class="val-ok">✅ No variables found — run Generate first.</span>';
+}
+
+const VALIDATE_SCRIPT = `
+const allVars = getAllVars();
+const allCols = getAllCols();
+
+const compCol    = allCols.find(c => c.name === "Component Tokens");
+const colorCol   = allCols.find(c => c.name === "M3 Color");
+const refCol     = allCols.find(c => c.name === "Ref Tokens");
+const shapeCol   = allCols.find(c => c.name === "M3 Shape");
+const spacingCol = allCols.find(c => c.name === "M3 Spacing");
+const elevCol    = allCols.find(c => c.name === "M3 Elevation");
+
+const VALID_SUFFIXES = new Set([
+  "container-color","label-color","icon-color","outline-color","supporting-text-color",
+  "leading-icon-color","trailing-icon-color","active-indicator-color","drag-handle-color",
+  "hover-state-layer-color","focus-state-layer-color","pressed-state-layer-color",
+  "drag-state-layer-color","selected-state-layer-color",
+  "container-shape","container-height","container-elevation",
+  "selected-container-color","unselected-container-color",
+  "selected-label-color","unselected-label-color",
+  "selected-icon-color","unselected-icon-color",
+  "error-container-color","error-label-color",
+  "disabled-container-color","disabled-label-color","disabled-icon-color","disabled-outline-color",
+  "track-color","thumb-color","handle-color","indicator-color",
+  "headline-color","subhead-color","input-color","drag-handle-color","divider-color",
+]);
+const STATE_LAYER_SUFFIXES = new Set([
+  "hover-state-layer-color","focus-state-layer-color","pressed-state-layer-color",
+  "drag-state-layer-color","selected-state-layer-color",
+]);
+
+// Check collections exist
+if (!compCol)  { log("ERR: Collection \`Component Tokens\` missing — run Generate"); }
+else           { log("OK: Collection \`Component Tokens\` exists"); }
+if (!colorCol) { log("ERR: Collection \`M3 Color\` missing — run Generate"); }
+else           { log("OK: Collection \`M3 Color\` exists (Light + Dark modes)"); }
+if (!refCol)   { log("WARN: Collection \`Ref Tokens\` missing"); }
+else           { log("OK: Collection \`Ref Tokens\` exists"); }
+
+if (colorCol) {
+  const modes = colorCol.modes;
+  if (modes.length < 2) log("WARN: \`M3 Color\` has only 1 mode — should have Light + Dark");
+  else log("OK: \`M3 Color\` has Light + Dark modes");
+}
+
+// Validate comp/* variables
+if (compCol) {
+  const compVars = allVars.filter(v => v.variableCollectionId === compCol.id);
+  log("OK: " + compVars.length + " component tokens found");
+
+  let aliasErrors = 0, nameErrors = 0, structureErrors = 0;
+
+  for (const v of compVars) {
+    const name = v.name;
+    const parts = name.split("/");
+
+    // Must start with comp/
+    if (!name.startsWith("comp/")) {
+      log("ERR: Token \`" + name + "\` in Component Tokens doesn't start with comp/");
+      nameErrors++; continue;
+    }
+
+    // Must have at least 3 segments: comp/{component}/{suffix}
+    if (parts.length < 3) {
+      log("ERR: Token \`" + name + "\` too short — expected comp/{component}/{suffix}");
+      nameErrors++; continue;
+    }
+
+    // Last segment must be a valid suffix
+    const suffix = parts[parts.length - 1];
+    if (!VALID_SUFFIXES.has(suffix)) {
+      log("WARN: Token \`" + name + "\` has unknown suffix \`" + suffix + "\`");
+    }
+
+    // Check alias chain for COLOR variables
+    if (v.resolvedType === "COLOR") {
+      const modeId = compCol.modes[0].modeId;
+      const val = v.valuesByMode[modeId];
+
+      if (val && val.type === "VARIABLE_ALIAS") {
+        const aliasedVar = allVars.find(av => av.id === val.id);
+        if (!aliasedVar) {
+          log("ERR: Token \`" + name + "\` has a broken alias (target variable deleted)");
+          aliasErrors++;
+        } else {
+          const aliasedCol = allCols.find(c => c.id === aliasedVar.variableCollectionId);
+          const aliasedColName = aliasedCol ? aliasedCol.name : "unknown";
+
+          // comp/* should alias M3 Color, NOT Ref Tokens directly
+          if (aliasedColName === "Ref Tokens") {
+            log("ERR: Token \`" + name + "\` aliases \`" + aliasedVar.name + "\` in Ref Tokens — should alias sys/color/* instead");
+            structureErrors++;
+          }
+
+          // State layer tokens must alias sys/state/*, not sys/color/*
+          if (STATE_LAYER_SUFFIXES.has(suffix)) {
+            if (!aliasedVar.name.startsWith("sys/state/")) {
+              log("ERR: State layer token \`" + name + "\` aliases \`" + aliasedVar.name + "\` — must alias sys/state/*");
+              structureErrors++;
+            }
+          } else {
+            // Non-state-layer color tokens must NOT alias sys/state/*
+            if (aliasedVar.name.startsWith("sys/state/")) {
+              log("ERR: Token \`" + name + "\` (not a state layer) aliases \`" + aliasedVar.name + "\` — should alias sys/color/*");
+              structureErrors++;
+            }
+          }
+        }
+      } else if (!val || val.type !== "VARIABLE_ALIAS") {
+        log("WARN: Token \`" + name + "\` has a hardcoded color value instead of an alias");
+      }
+    }
+  }
+
+  if (aliasErrors === 0 && nameErrors === 0 && structureErrors === 0) {
+    log("OK: All component token aliases follow M3 three-tier structure");
+  } else {
+    if (aliasErrors > 0)    log("ERR: " + aliasErrors + " broken alias(es) — tokens point to deleted variables");
+    if (structureErrors > 0) log("ERR: " + structureErrors + " tier violation(s) — comp/* must alias sys/*, not ref/*");
+  }
+
+  // Check key required tokens exist
+  const REQUIRED = [
+    "comp/button/filled/container-color",
+    "comp/button/filled/label-color",
+    "comp/button/filled/hover-state-layer-color",
+    "comp/fab/primary/container-color",
+    "comp/fab/primary/icon-color",
+    "comp/card/elevated/container-color",
+    "comp/chip/assist/container-color",
+  ];
+  for (const req of REQUIRED) {
+    const exists = compVars.find(v => v.name === req);
+    if (!exists) log("WARN: Expected token \`" + req + "\` not found — run Generate");
+    else         log("OK: \`" + req + "\` exists");
+  }
+}
+
+// Validate sys/color/* in M3 Color
+if (colorCol) {
+  const sysVars = allVars.filter(v => v.variableCollectionId === colorCol.id && v.name.startsWith("sys/color/"));
+  log("OK: " + sysVars.length + " sys/color/* tokens found");
+  const SYS_REQUIRED = ["sys/color/primary","sys/color/on-primary","sys/color/secondary",
+    "sys/color/surface","sys/color/on-surface","sys/color/error","sys/color/outline"];
+  for (const r of SYS_REQUIRED) {
+    if (!sysVars.find(v => v.name === r)) log("WARN: \`" + r + "\` missing from M3 Color");
+  }
+}
+
+return "Validation complete";
+`;
+
+</script>
+</body>
+</html>
